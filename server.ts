@@ -80,7 +80,7 @@ async function startServer() {
           : "audio/webm";
 
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-transcribe",
         contents: {
           parts: [
             {
@@ -168,7 +168,7 @@ Rules:
 7. Write a polite, ready-to-send "whatsappMessage" in ${languageLabel} summarizing the ${docLabel}, listing the main scope briefly, stating the grand total clearly in ${currency}, and signing off warmly${businessName ? ` on behalf of ${businessName}` : ""}. Use clean WhatsApp formatting (*bold* for title and total) and keep it natural and respectful (e.g. "Habari..." / "Hello...").`;
 
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-4-hydrogen",
         contents: `Currency: ${currency}\nDocument Type: ${docType}\nOutput Language: ${languageLabel}\nRough Job Notes:\n"""\n${notes.trim()}\n"""`,
         config: {
           systemInstruction,

@@ -103,7 +103,7 @@ Convert Swahili amounts (elfu=1000, laki=100000, milioni=1000000) accurately.
 ${params.businessName ? `Business Name: ${params.businessName}\n` : ''}Notes:\n${params.notes.trim()}`;
 
     const directRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(clientKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${encodeURIComponent(clientKey)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -180,7 +180,7 @@ export async function transcribeAudioRequest(
     const cleanBase64 = audioBase64.includes(',') ? audioBase64.split(',')[1] : audioBase64;
     const safeMime = mimeType.startsWith('audio/') ? mimeType.split(';')[0] : 'audio/webm';
     const directRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(clientKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-transcribe:generateContent?key=${encodeURIComponent(clientKey)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
