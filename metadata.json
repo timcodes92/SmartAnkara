@@ -1,0 +1,6 @@
+{
+  "name": "SmartAnkara",
+  "description": "Voice-to-Quote & Invoice Generator for technicians, freelancers, and small business owners in Swahili and English.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

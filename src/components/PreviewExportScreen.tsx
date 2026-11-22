@@ -1,0 +1,431 @@
+import { useState } from 'react';
+import {
+  Printer,
+  MessageCircle,
+  ArrowLeft,
+  Copy,
+  Check,
+  Building2,
+} from 'lucide-react';
+import type { BusinessSettings, QuoteDocument } from '../types';
+import {
+  buildWhatsAppUrl,
+  calculateTotals,
+  formatMoney,
+} from '../utils/formatters';
+
+interface PreviewExportScreenProps {
+  document: QuoteDocument;
+  business: BusinessSettings;
+  onBackToEdit: () => void;
+  onGoToSettings: () => void;
+}
+
+export function PreviewExportScreen({
+  document,
+  business,
+  onBackToEdit,
+  onGoToSettings,
+}: PreviewExportScreenProps) {
+  const [copied, setCopied] = useState(false);
+
+  const { subtotal, discountAmount, taxAmount, grandTotal } = calculateTotals(
+    document.items,
+    document.taxRate,
+    document.discount
+  );
+
+  const isSwahili = document.outputLanguage === 'sw';
+  const docHeading =
+    document.docType === 'invoice'
+      ? isSwahili
+        ? 'ANKARA / INVOICE'
+        : 'INVOICE'
+      : isSwahili
+      ? 'MAKADIRIO / QUOTATION'
+      : 'QUOTATION';
+
+  const labels = isSwahili
+    ? {
+        docNumber: 'Namba ya Hati',
+        issueDate: 'Tarehe',
+        dueOrValid: document.docType === 'invoice' ? 'Tarehe ya Mwisho' : 'Inatumika Hadi',
+        billTo: document.docType === 'invoice' ? 'Imeandaliwa Kwa' : 'Makadirio Kwa',
+        project: 'Kazi / Mradi',
+        itemDesc: 'Maelezo ya Huduma / Bidhaa',
+        qty: 'Idadi',
+        unitPrice: 'Bei Kila Moja',
+        total: 'Jumla',
+        subtotal: 'Jumla Ndogo',
+        discount: 'Punguzo',
+        tax: `Kodi / VAT (${document.taxRate}%)`,
+        grandTotal: 'JUMLA KUU',
+        paymentTitle: 'Maelezo ya Malipo',
+        notesTitle: 'Masharti na Maelezo',
+        preparedBy: 'Imeandaliwa na',
+        thankYou: 'Asante kwa kufanya kazi nasi.',
+      }
+    : {
+        docNumber: 'Document No.',
+        issueDate: 'Issue Date',
+        dueOrValid: document.docType === 'invoice' ? 'Due Date' : 'Valid Until',
+        billTo: document.docType === 'invoice' ? 'Bill To' : 'Prepared For',
+        project: 'Project / Scope',
+        itemDesc: 'Item Description',
+        qty: 'Qty',
+        unitPrice: 'Unit Price',
+        total: 'Total',
+        subtotal: 'Subtotal',
+        discount: 'Discount',
+        tax: `VAT / Tax (${document.taxRate}%)`,
+        grandTotal: 'GRAND TOTAL',
+        paymentTitle: 'Payment Details',
+        notesTitle: 'Terms & Notes',
+        preparedBy: 'Authorized Signature',
+        thankYou: 'Thank you for your business.',
+      };
+
+  const hasPaymentMethods = Boolean(
+    business.lipaNamba ||
+      business.mpesa ||
+      business.mixxByYas ||
+      business.airtelMoney ||
+      business.bankAccountNumber ||
+      business.bankName
+  );
+
+  const hasBusinessProfile = Boolean(business.businessName || business.phone);
+
+  const whatsappUrl = buildWhatsAppUrl(document.clientPhone, document.whatsappMessage);
+
+  async function handleCopyMessage() {
+    try {
+      await navigator.clipboard.writeText(document.whatsappMessage);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore if clipboard unavailable
+    }
+  }
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+      {/* Non-Printable Action Toolbar */}
+      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onBackToEdit}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Edit</span>
+          </button>
+
+          {!hasBusinessProfile && (
+            <button
+              type="button"
+              onClick={onGoToSettings}
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+            >
+              <Building2 className="w-4 h-4" />
+              <span>Add Business Logo & Pay Details</span>
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleCopyMessage}
+            className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+          >
+            {copied ? (
+              <>
+                <Check className="w-4 h-4 text-emerald-600" />
+                <span>Copied</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-4 h-4" />
+                <span>Copy Text</span>
+              </>
+            )}
+          </button>
+
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors shadow-sm"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>Share to WhatsApp</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="min-h-[44px] px-5 py-2 rounded-xl bg-[#0F2942] hover:bg-[#173B5E] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors shadow-sm"
+          >
+            <Printer className="w-4 h-4" />
+            <span>Print / Save PDF</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Printable A4 Business Document Sheet */}
+      <div className="print-only-container bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        {/* Top Navy Accent Strip */}
+        <div className="h-2.5 bg-[#0F2942]" />
+
+        <div className="p-6 sm:p-10 md:p-12 space-y-8">
+          {/* Header: Business Info + Document Title */}
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-7 border-b border-slate-200">
+            <div className="flex items-start gap-4">
+              {business.logoDataUrl ? (
+                <img
+                  src={business.logoDataUrl}
+                  alt={business.businessName || 'Business Logo'}
+                  referrerPolicy="no-referrer"
+                  className="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-xl border border-slate-100 bg-white p-1 shrink-0"
+                />
+              ) : (
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#0F2942] text-white font-display font-bold text-xl flex items-center justify-center shrink-0">
+                  {(business.businessName || 'SA')
+                    .split(' ')
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((w) => w[0]?.toUpperCase())
+                    .join('') || 'SA'}
+                </div>
+              )}
+
+              <div>
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0F2942]">
+                  {business.businessName || 'Your Business Name'}
+                </h2>
+                {business.phone && (
+                  <p className="text-sm text-slate-600 mt-1 font-mono">{business.phone}</p>
+                )}
+                {business.emailOrLocation && (
+                  <p className="text-sm text-slate-500 mt-0.5">{business.emailOrLocation}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="sm:text-right">
+              <div className="inline-block font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#0F2942]">
+                {docHeading}
+              </div>
+              <div className="mt-2.5 space-y-1 text-xs sm:text-sm text-slate-600">
+                <p>
+                  <span className="text-slate-400">{labels.docNumber}: </span>
+                  <span className="font-mono font-semibold text-slate-900">
+                    {document.docNumber}
+                  </span>
+                </p>
+                <p>
+                  <span className="text-slate-400">{labels.issueDate}: </span>
+                  <span className="font-mono tabular-nums text-slate-900">
+                    {document.issueDate}
+                  </span>
+                </p>
+                <p>
+                  <span className="text-slate-400">{labels.dueOrValid}: </span>
+                  <span className="font-mono tabular-nums text-slate-900">
+                    {document.validOrDueDate}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Client & Project Summary */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-slate-50 rounded-xl p-4 sm:p-5 border border-slate-100">
+            <div>
+              <p className="text-xs font-semibold text-slate-400 mb-1">{labels.billTo}</p>
+              <p className="text-base font-bold text-slate-900">
+                {document.clientName || (isSwahili ? 'Mteja Mheshimiwa' : 'Valued Client')}
+              </p>
+              {document.clientPhone && (
+                <p className="text-sm text-slate-600 font-mono mt-0.5">{document.clientPhone}</p>
+              )}
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-slate-400 mb-1">{labels.project}</p>
+              <p className="text-sm sm:text-base font-semibold text-[#0F2942]">
+                {document.jobTitle || (isSwahili ? 'Huduma na Vifaa' : 'Services & Materials')}
+              </p>
+            </div>
+          </div>
+
+          {/* Clean Itemized Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#0F2942] text-white text-xs font-semibold">
+                  <th className="py-3 pl-4 pr-3 rounded-tl-lg w-[8%]">#</th>
+                  <th className="py-3 px-3 w-[44%]">{labels.itemDesc}</th>
+                  <th className="py-3 px-3 text-right w-[10%]">{labels.qty}</th>
+                  <th className="py-3 px-3 text-right w-[19%]">{labels.unitPrice}</th>
+                  <th className="py-3 pl-3 pr-4 text-right rounded-tr-lg w-[19%]">
+                    {labels.total}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 text-sm">
+                {document.items.map((item, index) => {
+                  const lineTotal = (item.quantity || 0) * (item.unitPrice || 0);
+                  return (
+                    <tr
+                      key={item.id}
+                      className={index % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'}
+                    >
+                      <td className="py-3.5 pl-4 pr-3 font-mono tabular-nums text-slate-400 text-xs">
+                        {String(index + 1).padStart(2, '0')}
+                      </td>
+                      <td className="py-3.5 px-3 font-medium text-slate-900">
+                        {item.description || '—'}
+                      </td>
+                      <td className="py-3.5 px-3 text-right font-mono tabular-nums text-slate-700">
+                        {item.quantity}
+                      </td>
+                      <td className="py-3.5 px-3 text-right font-mono tabular-nums text-slate-700">
+                        {formatMoney(item.unitPrice, document.currency)}
+                      </td>
+                      <td className="py-3.5 pl-3 pr-4 text-right font-mono tabular-nums font-semibold text-slate-900">
+                        {formatMoney(lineTotal, document.currency)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Totals Summary & Payment Details */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pt-2">
+            {/* Payment Details & Terms */}
+            <div className="md:col-span-7 space-y-5">
+              {hasPaymentMethods && (
+                <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
+                  <h3 className="font-display text-xs font-bold text-[#0F2942] mb-2.5">
+                    {labels.paymentTitle}
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs sm:text-sm">
+                    {business.lipaNamba && (
+                      <div>
+                        <span className="text-slate-500">Lipa Namba: </span>
+                        <span className="font-mono font-semibold text-slate-900">
+                          {business.lipaNamba}
+                        </span>
+                      </div>
+                    )}
+                    {business.mpesa && (
+                      <div>
+                        <span className="text-slate-500">M-Pesa: </span>
+                        <span className="font-mono font-semibold text-slate-900">
+                          {business.mpesa}
+                        </span>
+                      </div>
+                    )}
+                    {business.mixxByYas && (
+                      <div>
+                        <span className="text-slate-500">Mixx by Yas: </span>
+                        <span className="font-mono font-semibold text-slate-900">
+                          {business.mixxByYas}
+                        </span>
+                      </div>
+                    )}
+                    {business.airtelMoney && (
+                      <div>
+                        <span className="text-slate-500">Airtel Money: </span>
+                        <span className="font-mono font-semibold text-slate-900">
+                          {business.airtelMoney}
+                        </span>
+                      </div>
+                    )}
+                    {(business.bankName || business.bankAccountNumber) && (
+                      <div className="sm:col-span-2 pt-1 border-t border-slate-200/80 mt-1">
+                        <span className="text-slate-500">Bank: </span>
+                        <span className="font-semibold text-slate-900">
+                          {[business.bankName, business.bankAccountName, business.bankAccountNumber]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {document.documentNotes && (
+                <div>
+                  <h3 className="font-display text-xs font-bold text-slate-500 mb-1">
+                    {labels.notesTitle}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                    {document.documentNotes}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Financial Totals */}
+            <div className="md:col-span-5">
+              <div className="border border-slate-200 rounded-xl overflow-hidden">
+                <div className="p-4 space-y-2.5 text-sm">
+                  <div className="flex items-center justify-between text-slate-600">
+                    <span>{labels.subtotal}</span>
+                    <span className="font-mono tabular-nums font-medium text-slate-900">
+                      {formatMoney(subtotal, document.currency)}
+                    </span>
+                  </div>
+
+                  {discountAmount > 0 && (
+                    <div className="flex items-center justify-between text-slate-600">
+                      <span>{labels.discount}</span>
+                      <span className="font-mono tabular-nums font-medium text-slate-900">
+                        -{formatMoney(discountAmount, document.currency)}
+                      </span>
+                    </div>
+                  )}
+
+                  {document.taxRate > 0 && (
+                    <div className="flex items-center justify-between text-slate-600">
+                      <span>{labels.tax}</span>
+                      <span className="font-mono tabular-nums font-medium text-slate-900">
+                        {formatMoney(taxAmount, document.currency)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-[#0F2942] text-white px-4 py-3.5 flex items-center justify-between">
+                  <span className="font-display text-sm font-bold tracking-wide">
+                    {labels.grandTotal}
+                  </span>
+                  <span className="font-mono tabular-nums text-lg sm:text-xl font-bold">
+                    {formatMoney(grandTotal, document.currency)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Document Footer */}
+          <div className="pt-8 mt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-6 text-xs text-slate-500">
+            <p>{labels.thankYou}</p>
+            <div className="sm:text-right">
+              <div className="w-44 border-b border-slate-300 mb-1.5 sm:ml-auto" />
+              <p className="font-medium text-slate-600">
+                {labels.preparedBy}: {business.businessName || 'SmartAnkara'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

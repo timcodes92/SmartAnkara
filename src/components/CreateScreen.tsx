@@ -1,0 +1,605 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  Mic,
+  Square,
+  FileText,
+  ArrowRight,
+  Loader2,
+  Trash2,
+  Upload,
+  Clock,
+  AlertCircle,
+} from 'lucide-react';
+import type {
+  CurrencyCode,
+  DocType,
+  OutputLanguage,
+  QuoteDocument,
+} from '../types';
+import { formatMoney, calculateTotals } from '../utils/formatters';
+
+interface CreateScreenProps {
+  docType: DocType;
+  currency: CurrencyCode;
+  outputLanguage: OutputLanguage;
+  notes: string;
+  isGenerating: boolean;
+  errorMessage: string | null;
+  recentDocuments: QuoteDocument[];
+  onChangeDocType: (type: DocType) => void;
+  onChangeCurrency: (currency: CurrencyCode) => void;
+  onChangeOutputLanguage: (lang: OutputLanguage) => void;
+  onChangeNotes: (notes: string) => void;
+  onGenerate: () => void;
+  onOpenRecent: (doc: QuoteDocument) => void;
+  onDeleteRecent: (id: string) => void;
+  onClearError: () => void;
+}
+
+const SAMPLE_NOTES: { label: string; docType: DocType; text: string }[] = [
+  {
+    label: 'Electrical (Swahili + English)',
+    docType: 'quotation',
+    text: 'Mteja Juma Hassan (0714 220 330). Kazi ya wiring vyumba viwili: cable rolls 2 kila moja 65,000, double sockets 6 moja 8,500, main switch breaker 1 bei 35,000, na ufundi laki moja na nusu.',
+  },
+  {
+    label: 'Plumbing Repair (Kiswahili)',
+    docType: 'invoice',
+    text: 'Ankara ya Mama Neema. Marekebisho ya bomba jikoni na bafuni: bomba za PVC 4 moja elfu 12,000, tap ya maji 2 kila moja 25,000, gundi ya bomba 1 elfu 8,000, usafiri elfu 15,000, ufundi elfu 80,000.',
+  },
+  {
+    label: 'Web & Design (English)',
+    docType: 'quotation',
+    text: 'Quote for Kilimanjaro Roasters. Brand logo refresh $180, responsive 5-page company website $450, domain and hosting setup 1 year $65.',
+  },
+];
+
+export function CreateScreen({
+  docType,
+  currency,
+  outputLanguage,
+  notes,
+  isGenerating,
+  errorMessage,
+  recentDocuments,
+  onChangeDocType,
+  onChangeCurrency,
+  onChangeOutputLanguage,
+  onChangeNotes,
+  onGenerate,
+  onOpenRecent,
+  onDeleteRecent,
+  onClearError,
+}: CreateScreenProps) {
+  const [isRecording, setIsRecording] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [audioLevels, setAudioLevels] = useState<number[]>([0.15, 0.2, 0.15, 0.25, 0.15, 0.2, 0.15]);
+  const [micError, setMicError] = useState<string | null>(null);
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const timerRef = useRef<number | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      cleanupRecordingResources();
+    };
+  }, []);
+
+  function cleanupRecordingResources() {
+    if (timerRef.current) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      audioCtxRef.current.close().catch(() => {});
+      audioCtxRef.current = null;
+    }
+  }
+
+  async function transcribeAudioBlob(blob: Blob) {
+    setIsTranscribing(true);
+    setMicError(null);
+    onClearError();
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Failed to read audio recording'));
+        reader.readAsDataURL(blob);
+      });
+
+      const response = await fetch('/api/transcribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          audioBase64: base64,
+          mimeType: blob.type || 'audio/webm',
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not transcribe voice note.');
+      }
+
+      const transcript = String(data.transcript || '').trim();
+      if (transcript) {
+        onChangeNotes(notes.trim() ? `${notes.trim()}\n${transcript}` : transcript);
+      }
+    } catch (err: unknown) {
+      setMicError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to transcribe audio. Please type or paste your notes below.'
+      );
+    } finally {
+      setIsTranscribing(false);
+    }
+  }
+
+  async function startRecording() {
+    setMicError(null);
+    onClearError();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setMicError('Microphone recording is not supported in this browser. You can type or upload an audio clip instead.');
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      chunksRef.current = [];
+
+      const preferredTypes = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/mp4',
+        'audio/ogg;codecs=opus',
+      ];
+      const supportedMime = preferredTypes.find((t) => MediaRecorder.isTypeSupported(t));
+      const recorder = supportedMime
+        ? new MediaRecorder(stream, { mimeType: supportedMime })
+        : new MediaRecorder(stream);
+
+      mediaRecorderRef.current = recorder;
+
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          chunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        const recordedMime = recorder.mimeType || supportedMime || 'audio/webm';
+        const blob = new Blob(chunksRef.current, { type: recordedMime });
+        cleanupRecordingResources();
+        if (blob.size > 0) {
+          void transcribeAudioBlob(blob);
+        }
+      };
+
+      // Live audio level meter
+      try {
+        const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const audioCtx = new AudioContextClass();
+        audioCtxRef.current = audioCtx;
+        const source = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 32;
+        source.connect(analyser);
+        const buffer = new Uint8Array(analyser.frequencyBinCount);
+
+        const updateLevels = () => {
+          analyser.getByteFrequencyData(buffer);
+          const bars = [0, 1, 2, 3, 4, 5, 6].map((idx) => {
+            const val = buffer[idx % buffer.length] || 0;
+            return Math.max(0.18, Math.min(1, val / 180));
+          });
+          setAudioLevels(bars);
+          rafRef.current = window.requestAnimationFrame(updateLevels);
+        };
+        rafRef.current = window.requestAnimationFrame(updateLevels);
+      } catch {
+        // Fallback if Web Audio visualizer is blocked
+      }
+
+      recorder.start(250);
+      setRecordingSeconds(0);
+      setIsRecording(true);
+      timerRef.current = window.setInterval(() => {
+        setRecordingSeconds((prev) => prev + 1);
+      }, 1000);
+    } catch {
+      cleanupRecordingResources();
+      setMicError('Microphone permission was denied or unavailable. Please allow mic access or type your notes.');
+    }
+  }
+
+  function stopRecording() {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    } else {
+      cleanupRecordingResources();
+    }
+    setIsRecording(false);
+  }
+
+  function handleAudioUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    event.target.value = '';
+    void transcribeAudioBlob(file);
+  }
+
+  const formattedTimer = `${String(Math.floor(recordingSeconds / 60)).padStart(2, '0')}:${String(
+    recordingSeconds % 60
+  ).padStart(2, '0')}`;
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      {/* Page Title & Quick Context */}
+      <div className="mb-6 sm:mb-8">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F2942] text-balance">
+          Create a Professional Quote or Invoice
+        </h1>
+        <p className="mt-1.5 text-sm sm:text-base text-slate-600 max-w-2xl">
+          Speak or type your job notes in Swahili, English, or both. We will itemize materials, labor, and totals ready for PDF or WhatsApp.
+        </p>
+      </div>
+
+      {/* Main 2-Column Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Primary Column: Document Type + Voice Recorder + Job Notes */}
+        <div className="lg:col-span-7 space-y-5">
+          {/* Document Type Segmented Switch */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+            <label className="block text-xs font-semibold text-slate-500 mb-2.5">
+              Document Type
+            </label>
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+              <button
+                type="button"
+                onClick={() => onChangeDocType('quotation')}
+                className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
+                  docType === 'quotation'
+                    ? 'bg-[#0F2942] text-white shadow-sm'
+                    : 'text-slate-700 hover:text-[#0F2942]'
+                }`}
+              >
+                Quotation (Makadirio)
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeDocType('invoice')}
+                className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
+                  docType === 'invoice'
+                    ? 'bg-[#0F2942] text-white shadow-sm'
+                    : 'text-slate-700 hover:text-[#0F2942]'
+                }`}
+              >
+                Invoice (Ankara)
+              </button>
+            </div>
+          </div>
+
+          {/* Voice Note Recorder Card */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
+            <div className="flex flex-col items-center text-center">
+              <button
+                type="button"
+                disabled={isTranscribing}
+                onClick={isRecording ? stopRecording : startRecording}
+                aria-label={isRecording ? 'Stop recording voice note' : 'Record voice note'}
+                className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0F2942]/30 active:scale-[0.97] ${
+                  isTranscribing
+                    ? 'bg-slate-200 text-slate-500 cursor-wait'
+                    : isRecording
+                    ? 'bg-red-600 text-white shadow-lg shadow-red-600/25 ring-8 ring-red-100'
+                    : 'bg-[#0F2942] text-white hover:bg-[#173B5E] shadow-lg shadow-[#0F2942]/20 ring-8 ring-slate-100'
+                }`}
+              >
+                {isTranscribing ? (
+                  <Loader2 className="w-9 h-9 animate-spin" />
+                ) : isRecording ? (
+                  <Square className="w-8 h-8 fill-current" />
+                ) : (
+                  <Mic className="w-10 h-10" />
+                )}
+              </button>
+
+              <div className="mt-4">
+                {isTranscribing ? (
+                  <p className="text-sm font-semibold text-[#0F2942]">
+                    Transcribing your voice note...
+                  </p>
+                ) : isRecording ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-center gap-3">
+                      <span className="font-mono tabular-nums text-base font-semibold text-red-600">
+                        {formattedTimer}
+                      </span>
+                      <div className="flex items-end gap-1 h-5" aria-hidden="true">
+                        {audioLevels.map((lvl, i) => (
+                          <span
+                            key={i}
+                            className="w-1 bg-red-500 rounded-full transition-transform duration-75"
+                            style={{
+                              height: '100%',
+                              transform: `scaleY(${lvl})`,
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-sm font-semibold text-slate-900">
+                      Listening... Tap the red button to stop
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-base font-semibold text-[#0F2942]">
+                      Tap to Record Voice Note
+                    </p>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                      Speak naturally in Swahili, English, or mixed Swahili-English
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {/* Optional Audio File Upload */}
+              <div className="mt-4 pt-4 border-t border-slate-100 w-full flex items-center justify-center">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="audio/*"
+                  onChange={handleAudioUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  disabled={isRecording || isTranscribing}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-600 hover:text-[#0F2942] hover:bg-slate-50 rounded-lg transition-colors"
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>Upload recorded audio file</span>
+                </button>
+              </div>
+
+              {micError && (
+                <div className="mt-3 w-full flex items-start gap-2 text-left bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs sm:text-sm">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+                  <span>{micError}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Rough Notes Input Card */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <label htmlFor="job-notes-input" className="text-sm font-semibold text-[#0F2942]">
+                Rough Job Notes
+              </label>
+              {notes.trim() && (
+                <button
+                  type="button"
+                  onClick={() => onChangeNotes('')}
+                  className="text-xs font-medium text-slate-500 hover:text-red-600 px-2 py-1 rounded transition-colors"
+                >
+                  Clear text
+                </button>
+              )}
+            </div>
+
+            <textarea
+              id="job-notes-input"
+              rows={5}
+              value={notes}
+              onChange={(e) => {
+                onChangeNotes(e.target.value);
+                if (errorMessage) onClearError();
+              }}
+              placeholder="Example: Nimefanya wiring ya vyumba 2 kwa Mama Asha (0754 112 233). Cable rolls 2 kila moja 65,000, sockets 6 moja 8,500, ufundi 150,000..."
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942] transition-colors resize-y"
+            />
+
+            {/* Quick Example Fillers */}
+            <div className="mt-3">
+              <span className="block text-xs font-medium text-slate-500 mb-2">
+                Try a sample job note:
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {SAMPLE_NOTES.map((sample) => (
+                  <button
+                    key={sample.label}
+                    type="button"
+                    onClick={() => {
+                      onChangeDocType(sample.docType);
+                      onChangeNotes(sample.text);
+                      if (sample.docType === 'quotation' && sample.text.includes('$')) {
+                        onChangeCurrency('USD');
+                      } else {
+                        onChangeCurrency('TZS');
+                      }
+                      onClearError();
+                    }}
+                    className="px-3 py-1.5 min-h-[36px] text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 rounded-lg transition-colors text-left"
+                  >
+                    {sample.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Options, Generate Action & Recent Documents */}
+        <div className="lg:col-span-5 space-y-5">
+          {/* Output Configuration */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-5">
+            {/* Currency Selector */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-2">
+                Currency
+              </label>
+              <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl">
+                {(['TZS', 'KES', 'USD'] as CurrencyCode[]).map((curr) => (
+                  <button
+                    key={curr}
+                    type="button"
+                    onClick={() => onChangeCurrency(curr)}
+                    className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold font-mono transition-all ${
+                      currency === curr
+                        ? 'bg-white text-[#0F2942] shadow-sm border border-slate-200/80'
+                        : 'text-slate-600 hover:text-[#0F2942]'
+                    }`}
+                  >
+                    {curr}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Output Language Selector */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-2">
+                Document & WhatsApp Language
+              </label>
+              <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => onChangeOutputLanguage('en')}
+                  className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
+                    outputLanguage === 'en'
+                      ? 'bg-white text-[#0F2942] shadow-sm border border-slate-200/80'
+                      : 'text-slate-600 hover:text-[#0F2942]'
+                  }`}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeOutputLanguage('sw')}
+                  className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
+                    outputLanguage === 'sw'
+                      ? 'bg-white text-[#0F2942] shadow-sm border border-slate-200/80'
+                      : 'text-slate-600 hover:text-[#0F2942]'
+                  }`}
+                >
+                  Swahili (Kiswahili)
+                </button>
+              </div>
+            </div>
+
+            {errorMessage && (
+              <div className="flex items-start gap-2 bg-red-50 border border-red-200 text-red-800 rounded-xl p-3 text-xs sm:text-sm">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {/* Primary Generate CTA */}
+            <button
+              type="button"
+              disabled={isGenerating || isRecording || isTranscribing || !notes.trim()}
+              onClick={onGenerate}
+              className="w-full min-h-[52px] px-5 py-3 rounded-xl bg-[#0F2942] text-white font-semibold text-sm sm:text-base hover:bg-[#173B5E] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-sm"
+            >
+              {isGenerating ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <span>
+                    {docType === 'invoice' ? 'Building Invoice...' : 'Building Quotation...'}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span>
+                    {docType === 'invoice'
+                      ? 'Generate Invoice (Ankara)'
+                      : 'Generate Quotation (Makadirio)'}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Recent Saved Drafts */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-[#0F2942] flex items-center gap-2">
+                <Clock className="w-4 h-4 text-slate-400" />
+                <span>Recent Documents</span>
+              </h2>
+              <span className="text-xs text-slate-500 tabular-nums">
+                {recentDocuments.length} saved
+              </span>
+            </div>
+
+            {recentDocuments.length === 0 ? (
+              <div className="text-center py-6 px-3 border border-dashed border-slate-200 rounded-xl">
+                <FileText className="w-7 h-7 text-slate-300 mx-auto mb-2" />
+                <p className="text-xs sm:text-sm text-slate-500">
+                  Your generated quotes and invoices will appear here for quick access.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {recentDocuments.slice(0, 5).map((doc) => {
+                  const { grandTotal } = calculateTotals(doc.items, doc.taxRate, doc.discount);
+                  return (
+                    <div
+                      key={doc.id}
+                      className="py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onOpenRecent(doc)}
+                        className="min-w-0 flex-1 text-left group"
+                      >
+                        <p className="text-sm font-semibold text-slate-900 group-hover:text-[#0F2942] truncate">
+                          {doc.clientName || doc.jobTitle || doc.docNumber}
+                        </p>
+                        <p className="text-xs text-slate-500 truncate mt-0.5">
+                          {doc.docType === 'invoice' ? 'Invoice' : 'Quotation'} · {doc.docNumber} ·{' '}
+                          <span className="font-mono tabular-nums font-medium text-slate-700">
+                            {formatMoney(grandTotal, doc.currency)}
+                          </span>
+                        </p>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${doc.docNumber}`}
+                        onClick={() => onDeleteRecent(doc.id)}
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
