@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TopNav } from './components/TopNav';
 import { CreateScreen } from './components/CreateScreen';
 import { EditDocumentScreen } from './components/EditDocumentScreen';
@@ -93,6 +93,19 @@ export default function App() {
   const [showInstallModal, setShowInstallModal] = useState(false);
 
   const { isInstalled, triggerInstall } = usePWAInstall();
+  const footerTapTimestampsRef = useRef<number[]>([]);
+
+  function handleFooterCopyrightTap() {
+    const now = Date.now();
+    const recentTaps = footerTapTimestampsRef.current.filter((ts) => now - ts <= 3000);
+    recentTaps.push(now);
+    if (recentTaps.length >= 5) {
+      footerTapTimestampsRef.current = [];
+      setShowAdminModal(true);
+    } else {
+      footerTapTimestampsRef.current = recentTaps;
+    }
+  }
 
   const proActive = isProLicenseActive(proLicense);
   const freeUsesRemaining = proActive ? null : Math.max(0, FREE_USAGE_LIMIT - usageCount);
@@ -320,10 +333,10 @@ export default function App() {
       <footer className="no-print border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xs mt-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-center text-xs text-slate-400 dark:text-slate-500">
           <span
-            onDoubleClick={() => setShowAdminModal(true)}
+            onClick={handleFooterCopyrightTap}
             className="select-none cursor-default"
           >
-            &copy; {new Date().getFullYear()} TimQuote. All rights reserved.
+            &copy; 2026 TimQuote. All rights reserved.
           </span>
         </div>
       </footer>

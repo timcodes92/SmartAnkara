@@ -145,7 +145,7 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
                     htmlFor="admin-customer-name"
                     className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
                   >
-                    Customer&apos;s Name
+                    Customer Name
                   </label>
                   <input
                     id="admin-customer-name"
@@ -163,7 +163,7 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
                     htmlFor="admin-customer-phone"
                     className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
                   >
-                    Phone Number
+                    Customer Phone Number
                   </label>
                   <input
                     id="admin-customer-phone"

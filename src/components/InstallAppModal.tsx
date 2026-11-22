@@ -6,6 +6,7 @@ import {
   MoreVertical,
   Download,
   Monitor,
+  MonitorDown,
 } from 'lucide-react';
 
 interface InstallAppModalProps {
@@ -42,12 +43,55 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5">
+        <div className="p-5 sm:p-6 space-y-4">
           <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Add TimQuote to your home screen so it opens full-screen like a native app on your phone or computer.
+            Install TimQuote on your device so it opens standalone just like a native app on PC, Android, or iPhone.
           </p>
 
-          {/* iPhone (Safari) 2-Step Instructions */}
+          {/* PC (Chrome / Edge) Visual Instructions */}
+          <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-3">
+            <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-white flex items-center gap-2">
+              <Monitor className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <span>On PC (Chrome / Edge)</span>
+            </h3>
+            <ol className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+              <li className="flex items-start gap-3">
+                <span className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 text-[#0F172A] dark:text-indigo-400">
+                  <MonitorDown className="w-4 h-4" />
+                </span>
+                <span className="pt-0.5">
+                  Click the <strong>Install icon</strong> in the right side of your browser&apos;s <strong>Address Bar</strong>, then click <strong>Install</strong>.
+                </span>
+              </li>
+            </ol>
+          </div>
+
+          {/* Android (Chrome) Visual Instructions */}
+          <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-3">
+            <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-white">
+              On Android (Chrome)
+            </h3>
+            <ol className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+              <li className="flex items-start gap-3">
+                <span className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 text-[#0F172A] dark:text-indigo-400">
+                  <MoreVertical className="w-4 h-4" />
+                </span>
+                <span className="pt-0.5">
+                  <strong>1.</strong> Tap the <strong>Chrome Menu (⋮)</strong> in the top-right corner.
+                </span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 text-[#0F172A] dark:text-indigo-400">
+                  <Download className="w-4 h-4" />
+                </span>
+                <span className="pt-0.5">
+                  <strong>2.</strong> Tap <strong>Install App</strong> (or <strong>Add to Home screen</strong>).
+                </span>
+              </li>
+            </ol>
+          </div>
+
+          {/* iPhone (Safari) Visual Instructions */}
           <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-3">
             <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-white">
               On iPhone / iPad (Safari)
@@ -66,43 +110,10 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
                   <PlusSquare className="w-4 h-4" />
                 </span>
                 <span className="pt-0.5">
-                  <strong>2.</strong> Scroll down, tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.
+                  <strong>2.</strong> Tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.
                 </span>
               </li>
             </ol>
-          </div>
-
-          {/* Android (Chrome) 2-Step Instructions */}
-          <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-3">
-            <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-white">
-              On Android (Chrome)
-            </h3>
-            <ol className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
-              <li className="flex items-start gap-3">
-                <span className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 text-[#0F172A] dark:text-indigo-400">
-                  <MoreVertical className="w-4 h-4" />
-                </span>
-                <span className="pt-0.5">
-                  <strong>1.</strong> Tap the <strong>Menu (⋮)</strong> button in the top-right corner of Chrome.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 text-[#0F172A] dark:text-indigo-400">
-                  <Download className="w-4 h-4" />
-                </span>
-                <span className="pt-0.5">
-                  <strong>2.</strong> Tap <strong>Add to Home screen</strong> or <strong>Install app</strong> to confirm.
-                </span>
-              </li>
-            </ol>
-          </div>
-
-          {/* PC Hint */}
-          <div className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400 px-1">
-            <Monitor className="w-4 h-4 text-slate-400 shrink-0" />
-            <span>
-              On PC (Chrome / Edge): click the install icon in the right side of the browser address bar.
-            </span>
           </div>
 
           <button
