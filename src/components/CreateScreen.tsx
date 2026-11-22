@@ -18,6 +18,7 @@ import type {
   QuoteDocument,
 } from '../types';
 import { formatMoney, calculateTotals } from '../utils/formatters';
+import { transcribeAudioRequest } from '../utils/apiClient';
 
 interface CreateScreenProps {
   docType: DocType;
@@ -127,21 +128,10 @@ export function CreateScreen({
         reader.readAsDataURL(blob);
       });
 
-      const response = await fetch('/api/transcribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          audioBase64: base64,
-          mimeType: blob.type || 'audio/webm',
-        }),
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Could not transcribe voice note.');
-      }
-
-      const transcript = String(data.transcript || '').trim();
+      const transcript = await transcribeAudioRequest(
+        base64,
+        blob.type || 'audio/webm'
+      );
       if (transcript) {
         onChangeNotes(notes.trim() ? `${notes.trim()}\n${transcript}` : transcript);
       }

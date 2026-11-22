@@ -23,6 +23,7 @@ import {
   getFutureIso,
   getTodayIso,
 } from './utils/formatters';
+import { generateDocumentRequest } from './utils/apiClient';
 import {
   FREE_USAGE_LIMIT,
   isProLicenseActive,
@@ -148,22 +149,13 @@ export default function App() {
     setErrorMessage(null);
 
     try {
-      const response = await fetch('/api/generate-document', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          notes: rawNotes,
-          docType,
-          currency,
-          outputLanguage,
-          businessName: businessSettings.businessName,
-        }),
+      const data = await generateDocumentRequest({
+        notes: rawNotes,
+        docType,
+        currency,
+        outputLanguage,
+        businessName: businessSettings.businessName,
       });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Could not build document. Please try again.');
-      }
 
       const items = Array.isArray(data.items)
         ? data.items.map((item: { description?: string; quantity?: number; unitPrice?: number }) => ({

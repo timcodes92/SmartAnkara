@@ -4,7 +4,7 @@ import fs from "fs";
 import { createServer as createHttpServer } from "http";
 import path from "path";
 import { fileURLToPath } from "url";
-import { GoogleGenAI, Type, ThinkingLevel } from "@google/genai";
+import { GoogleGenAI, Type } from "@google/genai";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,7 +12,7 @@ const __dirname = path.dirname(__filename);
 const PORT = 3000;
 
 function getAiClient() {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("SERVER_CONFIG_MISSING");
   }
@@ -24,6 +24,28 @@ function getAiClient() {
       },
     },
   });
+}
+
+function stripMarkdownCodeFences(raw: string): string {
+  let text = raw.trim();
+  if (text.startsWith("```")) {
+    text = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  }
+  return text;
+}
+
+function parseJsonSafe<T = Record<string, unknown>>(raw: string): T {
+  const stripped = stripMarkdownCodeFences(raw);
+  try {
+    return JSON.parse(stripped) as T;
+  } catch {
+    const firstBrace = stripped.indexOf("{");
+    const lastBrace = stripped.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      return JSON.parse(stripped.slice(firstBrace, lastBrace + 1)) as T;
+    }
+    throw new Error("INVALID_MODEL_JSON");
+  }
 }
 
 async function startServer() {
@@ -58,7 +80,7 @@ async function startServer() {
           : "audio/webm";
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.5-transcribe",
+        model: "gemini-2.5-flash",
         contents: {
           parts: [
             {
@@ -146,11 +168,10 @@ Rules:
 7. Write a polite, ready-to-send "whatsappMessage" in ${languageLabel} summarizing the ${docLabel}, listing the main scope briefly, stating the grand total clearly in ${currency}, and signing off warmly${businessName ? ` on behalf of ${businessName}` : ""}. Use clean WhatsApp formatting (*bold* for title and total) and keep it natural and respectful (e.g. "Habari..." / "Hello...").`;
 
       const response = await ai.models.generateContent({
-        model: "gemini-4-hydrogen",
+        model: "gemini-2.5-flash",
         contents: `Currency: ${currency}\nDocument Type: ${docType}\nOutput Language: ${languageLabel}\nRough Job Notes:\n"""\n${notes.trim()}\n"""`,
         config: {
           systemInstruction,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           responseMimeType: "application/json",
           responseSchema: {
             type: Type.OBJECT,
@@ -201,11 +222,18 @@ Rules:
         },
       });
 
-      const rawText = (response.text ?? "{}").trim();
-      const parsed = JSON.parse(rawText);
+      const rawText = response.text ?? "{}";
+      const parsed = parseJsonSafe<{
+        clientName?: string;
+        clientPhone?: string;
+        jobTitle?: string;
+        items?: Array<{ description?: string; quantity?: number; unitPrice?: number }>;
+        documentNotes?: string;
+        whatsappMessage?: string;
+      }>(rawText);
 
       const safeItems = Array.isArray(parsed.items)
-        ? parsed.items.map((item: { description?: string; quantity?: number; unitPrice?: number }) => ({
+        ? parsed.items.map((item) => ({
             description: String(item.description || "Service / Material").trim(),
             quantity: Number.isFinite(Number(item.quantity)) && Number(item.quantity) > 0 ? Number(item.quantity) : 1,
             unitPrice: Number.isFinite(Number(item.unitPrice)) && Number(item.unitPrice) >= 0 ? Number(item.unitPrice) : 0,
