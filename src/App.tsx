@@ -4,6 +4,8 @@ import { CreateScreen } from './components/CreateScreen';
 import { EditDocumentScreen } from './components/EditDocumentScreen';
 import { PreviewExportScreen } from './components/PreviewExportScreen';
 import { BusinessSettingsScreen } from './components/BusinessSettingsScreen';
+import { UpgradeProModal } from './components/UpgradeProModal';
+import { AdminPanelModal } from './components/AdminPanelModal';
 import {
   DEFAULT_BUSINESS_SETTINGS,
   type ActiveScreen,
@@ -19,6 +21,15 @@ import {
   getFutureIso,
   getTodayIso,
 } from './utils/formatters';
+import {
+  FREE_USAGE_LIMIT,
+  isProLicenseActive,
+  loadProLicense,
+  loadUsageCount,
+  saveProLicense,
+  saveUsageCount,
+  type ProLicense,
+} from './utils/licensing';
 
 const BUSINESS_STORAGE_KEY = 'smartankara_business_v1';
 const DOCUMENTS_STORAGE_KEY = 'smartankara_documents_v1';
@@ -59,6 +70,13 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [activeDocument, setActiveDocument] = useState<QuoteDocument | null>(null);
+  const [usageCount, setUsageCount] = useState<number>(loadUsageCount);
+  const [proLicense, setProLicense] = useState<ProLicense | null>(loadProLicense);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [showAdminModal, setShowAdminModal] = useState(false);
+
+  const proActive = isProLicenseActive(proLicense);
+  const freeUsesRemaining = proActive ? null : Math.max(0, FREE_USAGE_LIMIT - usageCount);
 
   useEffect(() => {
     try {
@@ -84,6 +102,11 @@ export default function App() {
   }
 
   async function handleGenerateDocument() {
+    if (!proActive && usageCount >= FREE_USAGE_LIMIT) {
+      setShowUpgradeModal(true);
+      return;
+    }
+
     if (!rawNotes.trim()) {
       setErrorMessage('Please record a voice note or type your rough job notes first.');
       return;
@@ -144,6 +167,11 @@ export default function App() {
 
       setActiveDocument(created);
       upsertRecentDocument(created);
+      if (!proActive) {
+        const nextCount = usageCount + 1;
+        setUsageCount(nextCount);
+        saveUsageCount(nextCount);
+      }
       setActiveScreen('edit');
     } catch (err: unknown) {
       setErrorMessage(
@@ -181,11 +209,18 @@ export default function App() {
     }
   }
 
+  function handleProUnlocked(license: ProLicense) {
+    saveProLicense(license);
+    setProLicense(license);
+    setShowUpgradeModal(false);
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-20 md:pb-8">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-20 md:pb-6">
       <TopNav
         activeScreen={activeScreen}
         hasDocument={Boolean(activeDocument)}
+        proLicense={proActive ? proLicense : null}
         onNavigate={(screen) => {
           if ((screen === 'edit' || screen === 'preview') && !activeDocument) return;
           setActiveScreen(screen);
@@ -203,6 +238,7 @@ export default function App() {
             isGenerating={isGenerating}
             errorMessage={errorMessage}
             recentDocuments={recentDocuments}
+            freeUsesRemaining={freeUsesRemaining}
             onChangeDocType={setDocType}
             onChangeCurrency={setCurrency}
             onChangeOutputLanguage={setOutputLanguage}
@@ -211,6 +247,7 @@ export default function App() {
             onOpenRecent={handleOpenRecent}
             onDeleteRecent={handleDeleteRecent}
             onClearError={() => setErrorMessage(null)}
+            onOpenUpgrade={() => setShowUpgradeModal(true)}
           />
         )}
 
@@ -240,6 +277,30 @@ export default function App() {
           />
         )}
       </main>
+
+      <footer className="no-print border-t border-slate-200/80 bg-white/70 mt-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-slate-400">
+          <span>SmartAnkara</span>
+          <button
+            type="button"
+            onClick={() => setShowAdminModal(true)}
+            className="text-xs text-slate-400 hover:text-slate-600 transition-colors px-2 py-1 rounded"
+          >
+            Admin
+          </button>
+        </div>
+      </footer>
+
+      <UpgradeProModal
+        isOpen={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
+        onUnlocked={handleProUnlocked}
+      />
+
+      <AdminPanelModal
+        isOpen={showAdminModal}
+        onClose={() => setShowAdminModal(false)}
+      />
     </div>
   );
 }

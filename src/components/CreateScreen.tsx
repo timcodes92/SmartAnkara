@@ -26,6 +26,7 @@ interface CreateScreenProps {
   isGenerating: boolean;
   errorMessage: string | null;
   recentDocuments: QuoteDocument[];
+  freeUsesRemaining: number | null;
   onChangeDocType: (type: DocType) => void;
   onChangeCurrency: (currency: CurrencyCode) => void;
   onChangeOutputLanguage: (lang: OutputLanguage) => void;
@@ -34,6 +35,7 @@ interface CreateScreenProps {
   onOpenRecent: (doc: QuoteDocument) => void;
   onDeleteRecent: (id: string) => void;
   onClearError: () => void;
+  onOpenUpgrade: () => void;
 }
 
 const SAMPLE_NOTES: { label: string; docType: DocType; text: string }[] = [
@@ -62,6 +64,7 @@ export function CreateScreen({
   isGenerating,
   errorMessage,
   recentDocuments,
+  freeUsesRemaining,
   onChangeDocType,
   onChangeCurrency,
   onChangeOutputLanguage,
@@ -70,6 +73,7 @@ export function CreateScreen({
   onOpenRecent,
   onDeleteRecent,
   onClearError,
+  onOpenUpgrade,
 }: CreateScreenProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
@@ -517,7 +521,12 @@ export function CreateScreen({
             {/* Primary Generate CTA */}
             <button
               type="button"
-              disabled={isGenerating || isRecording || isTranscribing || !notes.trim()}
+              disabled={
+                isGenerating ||
+                isRecording ||
+                isTranscribing ||
+                (!notes.trim() && (freeUsesRemaining === null || freeUsesRemaining > 0))
+              }
               onClick={onGenerate}
               className="w-full min-h-[52px] px-5 py-3 rounded-xl bg-[#0F2942] text-white font-semibold text-sm sm:text-base hover:bg-[#173B5E] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-sm"
             >
@@ -539,6 +548,23 @@ export function CreateScreen({
                 </>
               )}
             </button>
+
+            {freeUsesRemaining !== null && (
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-500 pt-1">
+                <span>
+                  {freeUsesRemaining > 0
+                    ? `${freeUsesRemaining} of 2 free quotes/invoices left`
+                    : 'Free limit reached (2 of 2 used)'}
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenUpgrade}
+                  className="font-semibold text-[#0F2942] hover:underline whitespace-nowrap shrink-0"
+                >
+                  Upgrade to Pro
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Recent Saved Drafts */}

@@ -1,9 +1,11 @@
-import { FileEdit, Mic, Printer, Building2, Plus } from 'lucide-react';
+import { FileEdit, Mic, Printer, Building2, Plus, ShieldCheck } from 'lucide-react';
 import type { ActiveScreen } from '../types';
+import type { ProLicense } from '../utils/licensing';
 
 interface TopNavProps {
   activeScreen: ActiveScreen;
   hasDocument: boolean;
+  proLicense: ProLicense | null;
   onNavigate: (screen: ActiveScreen) => void;
   onStartNew: () => void;
 }
@@ -11,6 +13,7 @@ interface TopNavProps {
 export function TopNav({
   activeScreen,
   hasDocument,
+  proLicense,
   onNavigate,
   onStartNew,
 }: TopNavProps) {
@@ -64,8 +67,17 @@ export function TopNav({
             })}
           </nav>
 
-          {/* Zone 3: Single primary action */}
-          <div className="flex items-center shrink-0">
+          {/* Zone 3: Pro status (when active) + single primary action */}
+          <div className="flex items-center gap-3 shrink-0">
+            {proLicense && (
+              <span
+                title={`Pro Member: ${proLicense.customerName} (Valid until ${proLicense.expiryDate})`}
+                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-200 whitespace-nowrap truncate max-w-[200px]"
+              >
+                <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
+                <span className="truncate">Pro Member: {proLicense.customerName}</span>
+              </span>
+            )}
             <button
               type="button"
               onClick={onStartNew}
@@ -76,6 +88,14 @@ export function TopNav({
             </button>
           </div>
         </div>
+
+        {/* Mobile Pro Member Header Strip */}
+        {proLicense && (
+          <div className="sm:hidden bg-[#0A1E30] border-t border-white/10 px-4 py-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-emerald-200">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+            <span className="truncate">Pro Member: {proLicense.customerName}</span>
+          </div>
+        )}
       </header>
 
       {/* Mobile Fixed Bottom Thumb-Zone Navigation */}
