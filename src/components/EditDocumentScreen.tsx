@@ -105,16 +105,16 @@ export function EditDocumentScreen({
           <button
             type="button"
             onClick={onBackToCreate}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-xs"
             aria-label="Back to Create"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-[#0F2942]">
-              Review & Edit {document.docType === 'invoice' ? 'Invoice' : 'Quotation'}
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-white">
+              Review &amp; Edit {document.docType === 'invoice' ? 'Invoice' : 'Quotation'}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               Adjust quantities, unit prices, or client details before printing or sharing.
             </p>
           </div>
@@ -123,24 +123,24 @@ export function EditDocumentScreen({
         <button
           type="button"
           onClick={onGoToPreview}
-          className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[#0F2942] text-white font-semibold text-sm hover:bg-[#173B5E] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 shadow-sm whitespace-nowrap shrink-0"
+          className="min-h-[48px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#312E81] dark:from-indigo-600 dark:to-blue-600 text-white font-semibold text-sm hover:brightness-110 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 shadow-md shadow-indigo-950/15 whitespace-nowrap shrink-0"
         >
           <Printer className="w-4 h-4" />
-          <span>Preview & Save PDF</span>
+          <span>Preview &amp; Save PDF</span>
         </button>
       </div>
 
       {/* Document Details & Client Metadata */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6">
+      <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm shadow-slate-900/5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
               Document Type
             </label>
             <select
               value={document.docType}
               onChange={(e) => updateField('docType', e.target.value as DocType)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
             >
               <option value="quotation">Quotation (Makadirio)</option>
               <option value="invoice">Invoice (Ankara)</option>
@@ -148,15 +148,15 @@ export function EditDocumentScreen({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">
-              Currency & Language
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+              Currency &amp; Language
             </label>
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={document.currency}
                 onChange={(e) => updateField('currency', e.target.value as CurrencyCode)}
                 aria-label="Currency"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 text-sm font-mono font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-2.5 text-sm font-mono font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
               >
                 <option value="TZS">TZS</option>
                 <option value="KES">KES</option>
@@ -166,7 +166,7 @@ export function EditDocumentScreen({
                 value={document.outputLanguage}
                 onChange={(e) => updateField('outputLanguage', e.target.value as OutputLanguage)}
                 aria-label="Language"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-2.5 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
               >
                 <option value="en">English</option>
                 <option value="sw">Swahili</option>
@@ -175,31 +175,31 @@ export function EditDocumentScreen({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
               Document Number
             </label>
             <input
               type="text"
               value={document.docNumber}
               onChange={(e) => updateField('docNumber', e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
               {document.docType === 'invoice' ? 'Due Date' : 'Valid Until'}
             </label>
             <input
               type="date"
               value={document.validOrDueDate}
               onChange={(e) => updateField('validOrDueDate', e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
               Client Name
             </label>
             <input
@@ -207,12 +207,12 @@ export function EditDocumentScreen({
               value={document.clientName}
               onChange={(e) => updateField('clientName', e.target.value)}
               placeholder="e.g. Mama Asha / Horizon Ltd"
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
               Client Phone (WhatsApp)
             </label>
             <input
@@ -220,12 +220,12 @@ export function EditDocumentScreen({
               value={document.clientPhone}
               onChange={(e) => updateField('clientPhone', e.target.value)}
               placeholder="e.g. +255 712 345 678"
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-slate-500 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
               Job / Project Title
             </label>
             <input
@@ -233,22 +233,22 @@ export function EditDocumentScreen({
               value={document.jobTitle}
               onChange={(e) => updateField('jobTitle', e.target.value)}
               placeholder="e.g. Two-Room Electrical Wiring & Sockets"
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
             />
           </div>
         </div>
       </div>
 
       {/* Itemized Line Items Table */}
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
-          <h2 className="font-display text-base sm:text-lg font-bold text-[#0F2942]">
+      <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm shadow-slate-900/5">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A] dark:text-white">
             Itemized Breakdown
           </h2>
           <button
             type="button"
             onClick={addItem}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F2942] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[#0F172A] dark:text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>Add Item</span>
@@ -259,7 +259,7 @@ export function EditDocumentScreen({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+              <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <th className="py-3 pl-6 pr-3 w-[48%]">Item Description</th>
                 <th className="py-3 px-3 w-[12%] text-right">Qty</th>
                 <th className="py-3 px-3 w-[18%] text-right">Unit Price ({document.currency})</th>
@@ -267,18 +267,21 @@ export function EditDocumentScreen({
                 <th className="py-3 pl-2 pr-5 w-[6%]"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {document.items.map((item) => {
                 const lineTotal = (item.quantity || 0) * (item.unitPrice || 0);
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50/60 transition-colors">
+                  <tr
+                    key={item.id}
+                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
+                  >
                     <td className="py-2.5 pl-6 pr-3">
                       <input
                         type="text"
                         value={item.description}
                         onChange={(e) => updateItem(item.id, { description: e.target.value })}
                         placeholder="Describe material or service..."
-                        className="w-full min-h-[40px] rounded-lg border border-transparent hover:border-slate-200 focus:border-[#0F2942] bg-transparent focus:bg-white px-2.5 text-sm text-slate-900 focus:outline-none"
+                        className="w-full min-h-[40px] rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-slate-700 focus:border-indigo-500 bg-transparent focus:bg-white dark:focus:bg-slate-800 px-2.5 text-sm text-slate-900 dark:text-white focus:outline-none"
                       />
                     </td>
                     <td className="py-2.5 px-3">
@@ -292,7 +295,7 @@ export function EditDocumentScreen({
                             quantity: Math.max(0, Number(e.target.value) || 0),
                           })
                         }
-                        className="w-full min-h-[40px] rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-mono tabular-nums text-right text-slate-900 focus:outline-none focus:border-[#0F2942]"
+                        className="w-full min-h-[40px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-sm font-mono tabular-nums text-right text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                       />
                     </td>
                     <td className="py-2.5 px-3">
@@ -306,10 +309,10 @@ export function EditDocumentScreen({
                             unitPrice: Math.max(0, Number(e.target.value) || 0),
                           })
                         }
-                        className="w-full min-h-[40px] rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-mono tabular-nums text-right text-slate-900 focus:outline-none focus:border-[#0F2942]"
+                        className="w-full min-h-[40px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-sm font-mono tabular-nums text-right text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                       />
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-sm font-semibold text-[#0F2942]">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-sm font-semibold text-[#0F172A] dark:text-white">
                       {formatMoney(lineTotal, document.currency)}
                     </td>
                     <td className="py-2.5 pl-2 pr-5 text-right">
@@ -317,7 +320,7 @@ export function EditDocumentScreen({
                         type="button"
                         onClick={() => removeItem(item.id)}
                         aria-label="Remove item"
-                        className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -330,7 +333,7 @@ export function EditDocumentScreen({
         </div>
 
         {/* Mobile Editable Card Rows */}
-        <div className="md:hidden divide-y divide-slate-200">
+        <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800">
           {document.items.map((item, idx) => {
             const lineTotal = (item.quantity || 0) * (item.unitPrice || 0);
             return (
@@ -344,13 +347,13 @@ export function EditDocumentScreen({
                     value={item.description}
                     onChange={(e) => updateItem(item.id, { description: e.target.value })}
                     placeholder="Item or service description..."
-                    className="flex-1 min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#0F2942]"
+                    className="flex-1 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
                   />
                   <button
                     type="button"
                     onClick={() => removeItem(item.id)}
                     aria-label="Remove item"
-                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 shrink-0"
+                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -358,7 +361,7 @@ export function EditDocumentScreen({
 
                 <div className="grid grid-cols-3 gap-2 items-end">
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                    <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
                       Qty
                     </label>
                     <input
@@ -371,11 +374,11 @@ export function EditDocumentScreen({
                           quantity: Math.max(0, Number(e.target.value) || 0),
                         })
                       }
-                      className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 text-sm font-mono tabular-nums text-slate-900 focus:outline-none focus:border-[#0F2942]"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-sm font-mono tabular-nums text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-500 mb-1">
+                    <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
                       Unit Price
                     </label>
                     <input
@@ -388,12 +391,14 @@ export function EditDocumentScreen({
                           unitPrice: Math.max(0, Number(e.target.value) || 0),
                         })
                       }
-                      className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 text-sm font-mono tabular-nums text-slate-900 focus:outline-none focus:border-[#0F2942]"
+                      className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-sm font-mono tabular-nums text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                     />
                   </div>
                   <div className="text-right pb-2">
-                    <span className="block text-[11px] font-medium text-slate-500">Total</span>
-                    <span className="font-mono tabular-nums text-sm font-bold text-[#0F2942]">
+                    <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      Total
+                    </span>
+                    <span className="font-mono tabular-nums text-sm font-bold text-[#0F172A] dark:text-white">
                       {formatMoney(lineTotal, document.currency)}
                     </span>
                   </div>
@@ -404,10 +409,10 @@ export function EditDocumentScreen({
         </div>
 
         {/* Totals & Tax/Discount Controls */}
-        <div className="bg-slate-50 border-t border-slate-200 px-4 sm:px-6 py-5">
+        <div className="bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-5">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
             <div className="md:col-span-6 space-y-3">
-              <label className="block text-xs font-semibold text-slate-500">
+              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Payment Terms / Document Notes
               </label>
               <textarea
@@ -415,19 +420,19 @@ export function EditDocumentScreen({
                 value={document.documentNotes}
                 onChange={(e) => updateField('documentNotes', e.target.value)}
                 placeholder="e.g. 50% deposit before work starts. Quotation valid for 14 days."
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
               />
             </div>
 
             <div className="md:col-span-6 space-y-3 md:pl-8">
-              <div className="flex items-center justify-between text-sm text-slate-600">
+              <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-300">
                 <span>Subtotal</span>
-                <span className="font-mono tabular-nums font-medium text-slate-900">
+                <span className="font-mono tabular-nums font-medium text-slate-900 dark:text-white">
                   {formatMoney(subtotal, document.currency)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-4 text-sm text-slate-600">
+              <div className="flex items-center justify-between gap-4 text-sm text-slate-600 dark:text-slate-300">
                 <label htmlFor="discount-input" className="shrink-0">
                   Discount ({document.currency})
                 </label>
@@ -440,11 +445,11 @@ export function EditDocumentScreen({
                   onChange={(e) =>
                     updateField('discount', Math.max(0, Number(e.target.value) || 0))
                   }
-                  className="w-32 min-h-[38px] rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-mono tabular-nums text-right text-slate-900 focus:outline-none focus:border-[#0F2942]"
+                  className="w-32 min-h-[38px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 text-sm font-mono tabular-nums text-right text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-4 text-sm text-slate-600">
+              <div className="flex items-center justify-between gap-4 text-sm text-slate-600 dark:text-slate-300">
                 <label htmlFor="tax-rate-select" className="shrink-0">
                   VAT / Tax (%)
                 </label>
@@ -453,20 +458,20 @@ export function EditDocumentScreen({
                     id="tax-rate-select"
                     value={document.taxRate}
                     onChange={(e) => updateField('taxRate', Number(e.target.value))}
-                    className="min-h-[38px] rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-mono text-slate-900 focus:outline-none focus:border-[#0F2942]"
+                    className="min-h-[38px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
                   >
                     <option value={0}>0% (No VAT)</option>
                     <option value={16}>16% VAT</option>
                     <option value={18}>18% VAT</option>
                   </select>
-                  <span className="font-mono tabular-nums text-sm text-slate-700 min-w-[80px] text-right">
+                  <span className="font-mono tabular-nums text-sm text-slate-700 dark:text-slate-200 min-w-[80px] text-right">
                     {formatMoney(taxAmount, document.currency)}
                   </span>
                 </div>
               </div>
 
               {discountAmount > 0 && (
-                <div className="flex items-center justify-between text-xs text-slate-500">
+                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                   <span>Discount Applied</span>
                   <span className="font-mono tabular-nums">
                     -{formatMoney(discountAmount, document.currency)}
@@ -474,11 +479,11 @@ export function EditDocumentScreen({
                 </div>
               )}
 
-              <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
-                <span className="font-display text-base font-bold text-[#0F2942]">
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <span className="font-display text-base font-bold text-[#0F172A] dark:text-white">
                   Grand Total
                 </span>
-                <span className="font-mono tabular-nums text-xl sm:text-2xl font-bold text-[#0F2942]">
+                <span className="font-mono tabular-nums text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-indigo-300">
                   {formatMoney(grandTotal, document.currency)}
                 </span>
               </div>
@@ -488,13 +493,13 @@ export function EditDocumentScreen({
       </div>
 
       {/* Polite Ready-to-Send WhatsApp Message Panel */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6">
+      <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm shadow-slate-900/5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
           <div>
-            <h2 className="font-display text-base sm:text-lg font-bold text-[#0F2942]">
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A] dark:text-white">
               WhatsApp Summary Message
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               Polite, ready-to-send message summarizing this{' '}
               {document.docType === 'invoice' ? 'invoice' : 'quotation'} for your client.
             </p>
@@ -502,7 +507,7 @@ export function EditDocumentScreen({
           <button
             type="button"
             onClick={handleSyncWhatsAppMessage}
-            className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap"
+            className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Sync Latest Totals</span>
@@ -513,7 +518,7 @@ export function EditDocumentScreen({
           rows={6}
           value={document.whatsappMessage}
           onChange={(e) => updateField('whatsappMessage', e.target.value)}
-          className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-3 text-sm text-slate-900 leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 py-3 text-sm text-slate-900 dark:text-white leading-relaxed focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
         />
 
         <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -521,11 +526,11 @@ export function EditDocumentScreen({
             <button
               type="button"
               onClick={handleCopyWhatsApp}
-              className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
             >
               {copiedWhatsApp ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-600" />
+                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Copied Message</span>
                 </>
               ) : (
@@ -550,7 +555,7 @@ export function EditDocumentScreen({
           <button
             type="button"
             onClick={onGoToPreview}
-            className="min-h-[44px] px-5 py-2 rounded-xl bg-[#0F2942] hover:bg-[#173B5E] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+            className="min-h-[44px] px-5 py-2 rounded-xl bg-gradient-to-r from-[#0F172A] to-[#1E293B] dark:from-indigo-600 dark:to-blue-600 hover:brightness-110 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all"
           >
             <Printer className="w-4 h-4" />
             <span>Open Printable Preview</span>

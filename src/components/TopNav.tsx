@@ -1,4 +1,15 @@
-import { FileEdit, Mic, Printer, Building2, Plus, ShieldCheck, Download } from 'lucide-react';
+import {
+  FileEdit,
+  Mic,
+  Printer,
+  Building2,
+  Plus,
+  ShieldCheck,
+  Download,
+  Crown,
+  Sun,
+  Moon,
+} from 'lucide-react';
 import type { ActiveScreen } from '../types';
 import type { ProLicense } from '../utils/licensing';
 
@@ -7,6 +18,9 @@ interface TopNavProps {
   hasDocument: boolean;
   proLicense: ProLicense | null;
   showInstallButton: boolean;
+  isDark: boolean;
+  onToggleTheme: () => void;
+  onOpenUpgrade: () => void;
   onInstallClick: () => void;
   onNavigate: (screen: ActiveScreen) => void;
   onStartNew: () => void;
@@ -17,6 +31,9 @@ export function TopNav({
   hasDocument,
   proLicense,
   showInstallButton,
+  isDark,
+  onToggleTheme,
+  onOpenUpgrade,
   onInstallClick,
   onNavigate,
   onStartNew,
@@ -30,25 +47,25 @@ export function TopNav({
 
   return (
     <>
-      {/* Desktop & Mobile Top Header (3-zone contract) */}
-      <header className="no-print sticky top-0 z-30 bg-[#0F2942] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
+      {/* Deep Navy & Indigo Fintech Top Header */}
+      <header className="no-print sticky top-0 z-30 bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#1E1B4B] text-white border-b border-white/10 shadow-md shadow-slate-950/15">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Zone 1: Single-line brand wordmark */}
           <button
             type="button"
             onClick={() => onNavigate('create')}
-            className="flex items-center gap-2 text-left whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg py-1"
+            className="flex items-center gap-2 text-left whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-lg py-1"
           >
-            <span className="hidden sm:flex w-8 h-8 rounded-lg bg-white text-[#0F2942] font-display font-extrabold text-sm items-center justify-center tracking-tight shrink-0">
-              SA
+            <span className="hidden sm:flex w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white font-display font-extrabold text-xs items-center justify-center tracking-tight shrink-0 shadow-sm shadow-indigo-500/30">
+              TQ
             </span>
             <span className="font-display font-bold text-base sm:text-lg tracking-tight text-white whitespace-nowrap shrink-0">
-              SmartAnkara
+              TimQuote
             </span>
           </button>
 
           {/* Zone 2: Desktop single-line nav links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+          <nav className="hidden lg:flex items-center gap-5 text-sm font-medium">
             {navItems.map((item) => {
               const isActive = activeScreen === item.id;
               return (
@@ -59,10 +76,10 @@ export function TopNav({
                   onClick={() => onNavigate(item.id)}
                   className={`py-2 whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                     isActive
-                      ? 'border-white text-white font-semibold'
+                      ? 'border-indigo-400 text-white font-semibold'
                       : item.disabled
-                      ? 'border-transparent text-slate-400/50 cursor-not-allowed'
-                      : 'border-transparent text-slate-300 hover:text-white hover:border-white/40'
+                      ? 'border-transparent text-slate-400/40 cursor-not-allowed'
+                      : 'border-transparent text-slate-300 hover:text-white hover:border-white/30'
                   }`}
                 >
                   {item.label}
@@ -71,33 +88,55 @@ export function TopNav({
             })}
           </nav>
 
-          {/* Zone 3: Pro status (when active) + Install App + New Quote */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {proLicense && (
+          {/* Zone 3: Theme Toggle + Pro Status/Upgrade + Install App + New Quote */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/10 hover:bg-white/20 text-slate-100 transition-colors shrink-0"
+            >
+              {isDark ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            {proLicense ? (
               <span
                 title={`Pro Member: ${proLicense.customerName} (Valid until ${proLicense.expiryDate})`}
-                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-200 whitespace-nowrap truncate max-w-[180px] mr-1"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 whitespace-nowrap truncate max-w-[180px] px-1.5"
               >
-                <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span className="truncate">Pro Member: {proLicense.customerName}</span>
               </span>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenUpgrade}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[38px] sm:min-h-[40px] rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 text-slate-950 font-bold text-[11px] sm:text-xs hover:brightness-105 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 shadow-md shadow-amber-500/25"
+              >
+                <Crown className="w-3.5 h-3.5 shrink-0 fill-slate-950/20" />
+                <span className="sm:hidden">Pro</span>
+                <span className="hidden sm:inline">Upgrade to Pro</span>
+              </button>
             )}
+
             {showInstallButton && (
               <button
                 type="button"
                 onClick={onInstallClick}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 px-2 sm:px-3 py-2 min-h-[38px] sm:min-h-[40px] rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 active:scale-[0.98] text-white text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap shrink-0"
               >
-                <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>Install App</span>
               </button>
             )}
+
             <button
               type="button"
               onClick={onStartNew}
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-2 min-h-[40px] rounded-lg bg-white text-[#0F2942] hover:bg-slate-100 active:scale-[0.98] text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 shadow-sm"
+              className="inline-flex items-center gap-1 px-2 sm:px-3.5 py-2 min-h-[38px] sm:min-h-[40px] rounded-xl bg-white text-[#0F172A] hover:bg-slate-100 active:scale-[0.98] text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap shrink-0 shadow-sm"
             >
-              <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <Plus className="w-3.5 h-3.5 shrink-0" />
               <span>New Quote</span>
             </button>
           </div>
@@ -105,8 +144,8 @@ export function TopNav({
 
         {/* Tablet/Mobile Pro Member Header Strip */}
         {proLicense && (
-          <div className="lg:hidden bg-[#0A1E30] border-t border-white/10 px-4 py-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-emerald-200">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+          <div className="md:hidden bg-slate-950/50 border-t border-white/10 px-4 py-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-emerald-300">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <span className="truncate">Pro Member: {proLicense.customerName}</span>
           </div>
         )}
@@ -115,7 +154,7 @@ export function TopNav({
       {/* Mobile Fixed Bottom Thumb-Zone Navigation */}
       <nav
         aria-label="Mobile Navigation"
-        className="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200"
+        className="no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]"
       >
         <div className="grid grid-cols-4 h-16">
           {navItems.map((item) => {
@@ -137,10 +176,10 @@ export function TopNav({
                 onClick={() => onNavigate(item.id)}
                 className={`flex flex-col items-center justify-center min-h-[44px] px-1 transition-colors ${
                   isActive
-                    ? 'text-[#0F2942] font-semibold'
+                    ? 'text-indigo-600 dark:text-indigo-400 font-semibold'
                     : item.disabled
-                    ? 'text-slate-300 cursor-not-allowed'
-                    : 'text-slate-500 hover:text-[#0F2942]'
+                    ? 'text-slate-300 dark:text-slate-700 cursor-not-allowed'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
                 <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />

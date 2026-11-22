@@ -258,7 +258,7 @@ Rules:
   }
 
   httpServer.listen(PORT, "0.0.0.0", () => {
-    console.log(`SmartAnkara server listening on http://0.0.0.0:${PORT}`);
+    console.log(`TimQuote server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

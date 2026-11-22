@@ -22,12 +22,12 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'SmartAnkara',
-          short_name: 'SmartAnkara',
+          name: 'TimQuote',
+          short_name: 'TimQuote',
           description:
             'Voice-to-Quote & Invoice Generator for technicians, freelancers, and small business owners.',
-          theme_color: '#0F2942',
-          background_color: '#ffffff',
+          theme_color: '#0F172A',
+          background_color: '#0F172A',
           display: 'standalone',
           start_url: '/',
           scope: '/',

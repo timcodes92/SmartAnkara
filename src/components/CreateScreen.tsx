@@ -9,6 +9,7 @@ import {
   Upload,
   Clock,
   AlertCircle,
+  Crown,
 } from 'lucide-react';
 import type {
   CurrencyCode,
@@ -159,7 +160,9 @@ export function CreateScreen({
     setMicError(null);
     onClearError();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setMicError('Microphone recording is not supported in this browser. You can type or upload an audio clip instead.');
+      setMicError(
+        'Microphone recording is not supported in this browser. You can type or upload an audio clip instead.'
+      );
       return;
     }
 
@@ -196,9 +199,10 @@ export function CreateScreen({
         }
       };
 
-      // Live audio level meter
       try {
-        const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const AudioContextClass =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         const audioCtx = new AudioContextClass();
         audioCtxRef.current = audioCtx;
         const source = audioCtx.createMediaStreamSource(stream);
@@ -229,7 +233,9 @@ export function CreateScreen({
       }, 1000);
     } catch {
       cleanupRecordingResources();
-      setMicError('Microphone permission was denied or unavailable. Please allow mic access or type your notes.');
+      setMicError(
+        'Microphone permission was denied or unavailable. Please allow mic access or type your notes.'
+      );
     }
   }
 
@@ -254,34 +260,62 @@ export function CreateScreen({
   ).padStart(2, '0')}`;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      {/* Eye-Catching Upgrade to Pro Dashboard Banner (only when on free tier) */}
+      {freeUsesRemaining !== null && (
+        <div className="rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#1E1B4B] text-white p-4 sm:p-5 shadow-lg shadow-slate-900/15 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Crown className="w-4 h-4 text-amber-400 shrink-0" />
+              <span className="font-display font-bold text-sm sm:text-base text-white">
+                TimQuote Pro · Unlimited Quotes &amp; Invoices
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-300">
+              {freeUsesRemaining > 0
+                ? `${freeUsesRemaining} of 2 free documents left · Unlock unlimited access for TZS 10,000 / month.`
+                : 'You have used your 2 free documents · Upgrade now for unlimited quotes, invoices, PDFs & WhatsApp sharing.'}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenUpgrade}
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 text-slate-950 font-bold text-xs sm:text-sm hover:brightness-105 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-md shadow-amber-500/25"
+          >
+            <Crown className="w-4 h-4 shrink-0" />
+            <span>Upgrade to Pro</span>
+          </button>
+        </div>
+      )}
+
       {/* Page Title & Quick Context */}
-      <div className="mb-6 sm:mb-8">
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F2942] text-balance">
+      <div>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white text-balance">
           Create a Professional Quote or Invoice
         </h1>
-        <p className="mt-1.5 text-sm sm:text-base text-slate-600 max-w-2xl">
-          Speak or type your job notes in Swahili, English, or both. We will itemize materials, labor, and totals ready for PDF or WhatsApp.
+        <p className="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
+          Speak or type your job notes in Swahili, English, or both. TimQuote turns them into itemized quotations, invoices, PDFs, and WhatsApp messages.
         </p>
       </div>
 
       {/* Main 2-Column Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Primary Column: Document Type + Voice Recorder + Job Notes */}
+        {/* Left Primary Column: Document Type + Glowing Voice Recorder + Job Notes */}
         <div className="lg:col-span-7 space-y-5">
           {/* Document Type Segmented Switch */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
-            <label className="block text-xs font-semibold text-slate-500 mb-2.5">
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm shadow-slate-900/5">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">
               Document Type
             </label>
-            <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
               <button
                 type="button"
                 onClick={() => onChangeDocType('quotation')}
                 className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
                   docType === 'quotation'
-                    ? 'bg-[#0F2942] text-white shadow-sm'
-                    : 'text-slate-700 hover:text-[#0F2942]'
+                    ? 'bg-gradient-to-r from-[#0F172A] to-[#1E293B] dark:from-indigo-600 dark:to-blue-600 text-white shadow-sm'
+                    : 'text-slate-700 dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
                 Quotation (Makadirio)
@@ -291,8 +325,8 @@ export function CreateScreen({
                 onClick={() => onChangeDocType('invoice')}
                 className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
                   docType === 'invoice'
-                    ? 'bg-[#0F2942] text-white shadow-sm'
-                    : 'text-slate-700 hover:text-[#0F2942]'
+                    ? 'bg-gradient-to-r from-[#0F172A] to-[#1E293B] dark:from-indigo-600 dark:to-blue-600 text-white shadow-sm'
+                    : 'text-slate-700 dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
                 Invoice (Ankara)
@@ -300,40 +334,63 @@ export function CreateScreen({
             </div>
           </div>
 
-          {/* Voice Note Recorder Card */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
+          {/* Glowing Voice Note Recorder Card */}
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm shadow-slate-900/5">
             <div className="flex flex-col items-center text-center">
-              <button
-                type="button"
-                disabled={isTranscribing}
-                onClick={isRecording ? stopRecording : startRecording}
-                aria-label={isRecording ? 'Stop recording voice note' : 'Record voice note'}
-                className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0F2942]/30 active:scale-[0.97] ${
-                  isTranscribing
-                    ? 'bg-slate-200 text-slate-500 cursor-wait'
-                    : isRecording
-                    ? 'bg-red-600 text-white shadow-lg shadow-red-600/25 ring-8 ring-red-100'
-                    : 'bg-[#0F2942] text-white hover:bg-[#173B5E] shadow-lg shadow-[#0F2942]/20 ring-8 ring-slate-100'
-                }`}
-              >
-                {isTranscribing ? (
-                  <Loader2 className="w-9 h-9 animate-spin" />
-                ) : isRecording ? (
-                  <Square className="w-8 h-8 fill-current" />
-                ) : (
-                  <Mic className="w-10 h-10" />
+              <div className="relative inline-flex items-center justify-center my-2">
+                {!isTranscribing && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-0 rounded-full pointer-events-none ${
+                      isRecording
+                        ? 'bg-red-500/35 mic-pulse-ring-fast'
+                        : 'bg-indigo-500/25 dark:bg-indigo-400/25 mic-pulse-ring'
+                    }`}
+                  />
                 )}
-              </button>
+                {!isTranscribing && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -inset-2 rounded-full pointer-events-none blur-md transition-opacity ${
+                      isRecording
+                        ? 'bg-red-500/35'
+                        : 'bg-indigo-500/20 dark:bg-indigo-400/25'
+                    }`}
+                  />
+                )}
+
+                <button
+                  type="button"
+                  disabled={isTranscribing}
+                  onClick={isRecording ? stopRecording : startRecording}
+                  aria-label={isRecording ? 'Stop recording voice note' : 'Record voice note'}
+                  className={`relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/40 active:scale-[0.97] ${
+                    isTranscribing
+                      ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-wait'
+                      : isRecording
+                      ? 'bg-gradient-to-br from-red-500 to-rose-600 text-white shadow-xl shadow-red-600/35 ring-4 ring-red-200 dark:ring-red-900/60'
+                      : 'bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#312E81] text-white hover:brightness-110 shadow-xl shadow-indigo-950/30 ring-4 ring-indigo-100 dark:ring-indigo-950/80'
+                  }`}
+                >
+                  {isTranscribing ? (
+                    <Loader2 className="w-9 h-9 animate-spin" />
+                  ) : isRecording ? (
+                    <Square className="w-8 h-8 fill-current" />
+                  ) : (
+                    <Mic className="w-10 h-10" />
+                  )}
+                </button>
+              </div>
 
               <div className="mt-4">
                 {isTranscribing ? (
-                  <p className="text-sm font-semibold text-[#0F2942]">
+                  <p className="text-sm font-semibold text-[#0F172A] dark:text-white">
                     Transcribing your voice note...
                   </p>
                 ) : isRecording ? (
                   <div className="space-y-2">
                     <div className="flex items-center justify-center gap-3">
-                      <span className="font-mono tabular-nums text-base font-semibold text-red-600">
+                      <span className="font-mono tabular-nums text-base font-semibold text-red-600 dark:text-red-400">
                         {formattedTimer}
                       </span>
                       <div className="flex items-end gap-1 h-5" aria-hidden="true">
@@ -349,16 +406,16 @@ export function CreateScreen({
                         ))}
                       </div>
                     </div>
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
                       Listening... Tap the red button to stop
                     </p>
                   </div>
                 ) : (
                   <>
-                    <p className="text-base font-semibold text-[#0F2942]">
+                    <p className="text-base font-semibold text-[#0F172A] dark:text-white">
                       Tap to Record Voice Note
                     </p>
-                    <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
                       Speak naturally in Swahili, English, or mixed Swahili-English
                     </p>
                   </>
@@ -366,7 +423,7 @@ export function CreateScreen({
               </div>
 
               {/* Optional Audio File Upload */}
-              <div className="mt-4 pt-4 border-t border-slate-100 w-full flex items-center justify-center">
+              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 w-full flex items-center justify-center">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -378,7 +435,7 @@ export function CreateScreen({
                   type="button"
                   disabled={isRecording || isTranscribing}
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-600 hover:text-[#0F2942] hover:bg-slate-50 rounded-lg transition-colors"
+                  className="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
                 >
                   <Upload className="w-4 h-4" />
                   <span>Upload recorded audio file</span>
@@ -386,8 +443,8 @@ export function CreateScreen({
               </div>
 
               {micError && (
-                <div className="mt-3 w-full flex items-start gap-2 text-left bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs sm:text-sm">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+                <div className="mt-3 w-full flex items-start gap-2 text-left bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200 rounded-xl p-3 text-xs sm:text-sm">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
                   <span>{micError}</span>
                 </div>
               )}
@@ -395,16 +452,19 @@ export function CreateScreen({
           </div>
 
           {/* Rough Notes Input Card */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm shadow-slate-900/5">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <label htmlFor="job-notes-input" className="text-sm font-semibold text-[#0F2942]">
+              <label
+                htmlFor="job-notes-input"
+                className="text-sm font-semibold text-[#0F172A] dark:text-white"
+              >
                 Rough Job Notes
               </label>
               {notes.trim() && (
                 <button
                   type="button"
                   onClick={() => onChangeNotes('')}
-                  className="text-xs font-medium text-slate-500 hover:text-red-600 px-2 py-1 rounded transition-colors"
+                  className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 px-2 py-1 rounded transition-colors"
                 >
                   Clear text
                 </button>
@@ -420,12 +480,12 @@ export function CreateScreen({
                 if (errorMessage) onClearError();
               }}
               placeholder="Example: Nimefanya wiring ya vyumba 2 kwa Mama Asha (0754 112 233). Cable rolls 2 kila moja 65,000, sockets 6 moja 8,500, ufundi 150,000..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942] transition-colors resize-y"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 px-3.5 py-3 text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-colors resize-y"
             />
 
             {/* Quick Example Fillers */}
             <div className="mt-3">
-              <span className="block text-xs font-medium text-slate-500 mb-2">
+              <span className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
                 Try a sample job note:
               </span>
               <div className="flex flex-wrap gap-2">
@@ -443,7 +503,7 @@ export function CreateScreen({
                       }
                       onClearError();
                     }}
-                    className="px-3 py-1.5 min-h-[36px] text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 rounded-lg transition-colors text-left"
+                    className="px-3 py-1.5 min-h-[36px] text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 rounded-xl transition-colors text-left"
                   >
                     {sample.label}
                   </button>
@@ -456,13 +516,13 @@ export function CreateScreen({
         {/* Right Column: Options, Generate Action & Recent Documents */}
         <div className="lg:col-span-5 space-y-5">
           {/* Output Configuration */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-5">
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5 shadow-sm shadow-slate-900/5">
             {/* Currency Selector */}
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-2">
+              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
                 Currency
               </label>
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl">
+              <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
                 {(['TZS', 'KES', 'USD'] as CurrencyCode[]).map((curr) => (
                   <button
                     key={curr}
@@ -470,8 +530,8 @@ export function CreateScreen({
                     onClick={() => onChangeCurrency(curr)}
                     className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold font-mono transition-all ${
                       currency === curr
-                        ? 'bg-white text-[#0F2942] shadow-sm border border-slate-200/80'
-                        : 'text-slate-600 hover:text-[#0F2942]'
+                        ? 'bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white shadow-sm border border-slate-200/80 dark:border-slate-600'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
                     }`}
                   >
                     {curr}
@@ -482,17 +542,17 @@ export function CreateScreen({
 
             {/* Output Language Selector */}
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-2">
-                Document & WhatsApp Language
+              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                Document &amp; WhatsApp Language
               </label>
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+              <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
                 <button
                   type="button"
                   onClick={() => onChangeOutputLanguage('en')}
                   className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
                     outputLanguage === 'en'
-                      ? 'bg-white text-[#0F2942] shadow-sm border border-slate-200/80'
-                      : 'text-slate-600 hover:text-[#0F2942]'
+                      ? 'bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white shadow-sm border border-slate-200/80 dark:border-slate-600'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
                   }`}
                 >
                   English
@@ -502,8 +562,8 @@ export function CreateScreen({
                   onClick={() => onChangeOutputLanguage('sw')}
                   className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
                     outputLanguage === 'sw'
-                      ? 'bg-white text-[#0F2942] shadow-sm border border-slate-200/80'
-                      : 'text-slate-600 hover:text-[#0F2942]'
+                      ? 'bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white shadow-sm border border-slate-200/80 dark:border-slate-600'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
                   }`}
                 >
                   Swahili (Kiswahili)
@@ -512,8 +572,8 @@ export function CreateScreen({
             </div>
 
             {errorMessage && (
-              <div className="flex items-start gap-2 bg-red-50 border border-red-200 text-red-800 rounded-xl p-3 text-xs sm:text-sm">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+              <div className="flex items-start gap-2 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 text-red-800 dark:text-red-200 rounded-xl p-3 text-xs sm:text-sm">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
                 <span>{errorMessage}</span>
               </div>
             )}
@@ -528,7 +588,7 @@ export function CreateScreen({
                 (!notes.trim() && (freeUsesRemaining === null || freeUsesRemaining > 0))
               }
               onClick={onGenerate}
-              className="w-full min-h-[52px] px-5 py-3 rounded-xl bg-[#0F2942] text-white font-semibold text-sm sm:text-base hover:bg-[#173B5E] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-sm"
+              className="w-full min-h-[52px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#312E81] dark:from-indigo-600 dark:to-blue-600 text-white font-semibold text-sm sm:text-base hover:brightness-110 disabled:from-slate-200 disabled:to-slate-200 dark:disabled:from-slate-800 dark:disabled:to-slate-800 disabled:text-slate-400 disabled:cursor-not-allowed active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-md shadow-indigo-950/15"
             >
               {isGenerating ? (
                 <>
@@ -550,7 +610,7 @@ export function CreateScreen({
             </button>
 
             {freeUsesRemaining !== null && (
-              <div className="flex items-center justify-between gap-2 text-xs text-slate-500 pt-1">
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 pt-1">
                 <span>
                   {freeUsesRemaining > 0
                     ? `${freeUsesRemaining} of 2 free quotes/invoices left`
@@ -559,7 +619,7 @@ export function CreateScreen({
                 <button
                   type="button"
                   onClick={onOpenUpgrade}
-                  className="font-semibold text-[#0F2942] hover:underline whitespace-nowrap shrink-0"
+                  className="font-semibold text-amber-600 dark:text-amber-400 hover:underline whitespace-nowrap shrink-0"
                 >
                   Upgrade to Pro
                 </button>
@@ -568,26 +628,26 @@ export function CreateScreen({
           </div>
 
           {/* Recent Saved Drafts */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm shadow-slate-900/5">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-[#0F2942] flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-[#0F172A] dark:text-white flex items-center gap-2">
                 <Clock className="w-4 h-4 text-slate-400" />
                 <span>Recent Documents</span>
               </h2>
-              <span className="text-xs text-slate-500 tabular-nums">
+              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                 {recentDocuments.length} saved
               </span>
             </div>
 
             {recentDocuments.length === 0 ? (
-              <div className="text-center py-6 px-3 border border-dashed border-slate-200 rounded-xl">
-                <FileText className="w-7 h-7 text-slate-300 mx-auto mb-2" />
-                <p className="text-xs sm:text-sm text-slate-500">
+              <div className="text-center py-6 px-3 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+                <FileText className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                   Your generated quotes and invoices will appear here for quick access.
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {recentDocuments.slice(0, 5).map((doc) => {
                   const { grandTotal } = calculateTotals(doc.items, doc.taxRate, doc.discount);
                   return (
@@ -600,12 +660,12 @@ export function CreateScreen({
                         onClick={() => onOpenRecent(doc)}
                         className="min-w-0 flex-1 text-left group"
                       >
-                        <p className="text-sm font-semibold text-slate-900 group-hover:text-[#0F2942] truncate">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 truncate">
                           {doc.clientName || doc.jobTitle || doc.docNumber}
                         </p>
-                        <p className="text-xs text-slate-500 truncate mt-0.5">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                           {doc.docType === 'invoice' ? 'Invoice' : 'Quotation'} · {doc.docNumber} ·{' '}
-                          <span className="font-mono tabular-nums font-medium text-slate-700">
+                          <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-200">
                             {formatMoney(grandTotal, doc.currency)}
                           </span>
                         </p>
@@ -614,7 +674,7 @@ export function CreateScreen({
                         type="button"
                         aria-label={`Delete ${doc.docNumber}`}
                         onClick={() => onDeleteRecent(doc.id)}
-                        className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors shrink-0"
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

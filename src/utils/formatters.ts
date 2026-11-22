@@ -90,7 +90,7 @@ export function buildSyncedWhatsAppMessage(
   const { grandTotal } = calculateTotals(doc.items, doc.taxRate, doc.discount);
   const formattedTotal = formatMoney(grandTotal, doc.currency);
   const clientGreeting = doc.clientName ? ` ${doc.clientName}` : '';
-  const sender = business.businessName ? business.businessName : 'SmartAnkara';
+  const sender = business.businessName ? business.businessName : 'TimQuote';
 
   const topItems = doc.items
     .filter((i) => i.description.trim())

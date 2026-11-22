@@ -46,10 +46,10 @@ export function BusinessSettingsScreen({
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
       <div className="mb-6 sm:mb-8">
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F2942]">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white">
           My Business Settings
         </h1>
-        <p className="mt-1.5 text-sm sm:text-base text-slate-600">
+        <p className="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-300">
           Saved locally on this device. Your business details, logo, and payment channels appear automatically on every quotation and invoice.
         </p>
       </div>
@@ -57,17 +57,17 @@ export function BusinessSettingsScreen({
       <form onSubmit={handleSaveClick} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Business Identity & Logo */}
         <div className="lg:col-span-6 space-y-5">
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-              <Building2 className="w-5 h-5 text-[#0F2942]" />
-              <h2 className="font-display text-base sm:text-lg font-bold text-[#0F2942]">
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm shadow-slate-900/5">
+            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <Building2 className="w-5 h-5 text-[#0F172A] dark:text-indigo-400" />
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A] dark:text-white">
                 Business Identity
               </h2>
             </div>
 
             {/* Logo Upload */}
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-2">
+              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
                 Business Logo
               </label>
               <div className="flex items-center gap-4">
@@ -76,16 +76,16 @@ export function BusinessSettingsScreen({
                     src={form.logoDataUrl}
                     alt="Business Logo Preview"
                     referrerPolicy="no-referrer"
-                    className="w-16 h-16 rounded-xl object-contain border border-slate-200 bg-white p-1 shrink-0"
+                    className="w-16 h-16 rounded-xl object-contain border border-slate-200 dark:border-slate-700 bg-white p-1 shrink-0"
                   />
                 ) : (
-                  <div className="w-16 h-16 rounded-xl bg-[#0F2942] text-white font-display font-bold text-lg flex items-center justify-center shrink-0">
-                    {(form.businessName || 'SA')
+                  <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-[#0F172A] to-[#312E81] text-white font-display font-bold text-lg flex items-center justify-center shrink-0">
+                    {(form.businessName || 'TQ')
                       .split(' ')
                       .filter(Boolean)
                       .slice(0, 2)
                       .map((w) => w[0]?.toUpperCase())
-                      .join('') || 'SA'}
+                      .join('') || 'TQ'}
                   </div>
                 )}
 
@@ -100,7 +100,7 @@ export function BusinessSettingsScreen({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs sm:text-sm font-semibold text-slate-800 inline-flex items-center gap-1.5 transition-colors"
+                    className="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 transition-colors"
                   >
                     <Upload className="w-4 h-4" />
                     <span>{form.logoDataUrl ? 'Change Logo' : 'Upload Logo'}</span>
@@ -109,7 +109,7 @@ export function BusinessSettingsScreen({
                     <button
                       type="button"
                       onClick={() => update('logoDataUrl', '')}
-                      className="min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 inline-flex items-center gap-1 transition-colors"
+                      className="min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 inline-flex items-center gap-1 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Remove</span>
@@ -118,12 +118,15 @@ export function BusinessSettingsScreen({
                 </div>
               </div>
               {logoError && (
-                <p className="mt-2 text-xs text-red-600">{logoError}</p>
+                <p className="mt-2 text-xs text-red-600 dark:text-red-400">{logoError}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="biz-name" className="block text-xs font-semibold text-slate-500 mb-1.5">
+              <label
+                htmlFor="biz-name"
+                className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
+              >
                 Business Name
               </label>
               <input
@@ -132,12 +135,15 @@ export function BusinessSettingsScreen({
                 value={form.businessName}
                 onChange={(e) => update('businessName', e.target.value)}
                 placeholder="e.g. Juma Electrical & AC Services"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
               />
             </div>
 
             <div>
-              <label htmlFor="biz-phone" className="block text-xs font-semibold text-slate-500 mb-1.5">
+              <label
+                htmlFor="biz-phone"
+                className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
+              >
                 Business Phone Number
               </label>
               <input
@@ -146,12 +152,15 @@ export function BusinessSettingsScreen({
                 value={form.phone}
                 onChange={(e) => update('phone', e.target.value)}
                 placeholder="e.g. +255 712 345 678"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
               />
             </div>
 
             <div>
-              <label htmlFor="biz-loc" className="block text-xs font-semibold text-slate-500 mb-1.5">
+              <label
+                htmlFor="biz-loc"
+                className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
+              >
                 Location / Email (Optional)
               </label>
               <input
@@ -160,19 +169,19 @@ export function BusinessSettingsScreen({
                 value={form.emailOrLocation}
                 onChange={(e) => update('emailOrLocation', e.target.value)}
                 placeholder="e.g. Kariakoo, Dar es Salaam · info@jumaservices.co.tz"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
                   Default Currency
                 </label>
                 <select
                   value={form.defaultCurrency}
                   onChange={(e) => update('defaultCurrency', e.target.value as CurrencyCode)}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-sm font-mono font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#0F2942]"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm font-mono font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
                 >
                   <option value="TZS">TZS</option>
                   <option value="KES">KES</option>
@@ -180,13 +189,13 @@ export function BusinessSettingsScreen({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
                   Default Language
                 </label>
                 <select
                   value={form.defaultLanguage}
                   onChange={(e) => update('defaultLanguage', e.target.value as OutputLanguage)}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-[#0F2942]"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
                 >
                   <option value="en">English</option>
                   <option value="sw">Swahili</option>
@@ -198,17 +207,20 @@ export function BusinessSettingsScreen({
 
         {/* Right: Payment Details */}
         <div className="lg:col-span-6 space-y-5">
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-              <CreditCard className="w-5 h-5 text-[#0F2942]" />
-              <h2 className="font-display text-base sm:text-lg font-bold text-[#0F2942]">
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm shadow-slate-900/5">
+            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <CreditCard className="w-5 h-5 text-[#0F172A] dark:text-indigo-400" />
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A] dark:text-white">
                 Payment Details
               </h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="pay-lipa" className="block text-xs font-semibold text-slate-500 mb-1.5">
+                <label
+                  htmlFor="pay-lipa"
+                  className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
+                >
                   Lipa Namba
                 </label>
                 <input
@@ -217,12 +229,15 @@ export function BusinessSettingsScreen({
                   value={form.lipaNamba}
                   onChange={(e) => update('lipaNamba', e.target.value)}
                   placeholder="e.g. 5432109 (Juma Services)"
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
                 />
               </div>
 
               <div>
-                <label htmlFor="pay-mpesa" className="block text-xs font-semibold text-slate-500 mb-1.5">
+                <label
+                  htmlFor="pay-mpesa"
+                  className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
+                >
                   M-Pesa
                 </label>
                 <input
@@ -231,12 +246,15 @@ export function BusinessSettingsScreen({
                   value={form.mpesa}
                   onChange={(e) => update('mpesa', e.target.value)}
                   placeholder="e.g. 0754 112 233 (Juma)"
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
                 />
               </div>
 
               <div>
-                <label htmlFor="pay-mixx" className="block text-xs font-semibold text-slate-500 mb-1.5">
+                <label
+                  htmlFor="pay-mixx"
+                  className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
+                >
                   Mixx by Yas
                 </label>
                 <input
@@ -245,12 +263,15 @@ export function BusinessSettingsScreen({
                   value={form.mixxByYas}
                   onChange={(e) => update('mixxByYas', e.target.value)}
                   placeholder="e.g. 0714 556 677"
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
                 />
               </div>
 
               <div>
-                <label htmlFor="pay-airtel" className="block text-xs font-semibold text-slate-500 mb-1.5">
+                <label
+                  htmlFor="pay-airtel"
+                  className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
+                >
                   Airtel Money
                 </label>
                 <input
@@ -259,27 +280,29 @@ export function BusinessSettingsScreen({
                   value={form.airtelMoney}
                   onChange={(e) => update('airtelMoney', e.target.value)}
                   placeholder="e.g. 0784 889 900"
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942]"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
                 />
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-100 space-y-3">
-              <p className="text-xs font-semibold text-slate-500">Bank Account (Optional)</p>
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Bank Account (Optional)
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
                   type="text"
                   value={form.bankName}
                   onChange={(e) => update('bankName', e.target.value)}
                   placeholder="Bank Name (e.g. CRDB / NMB)"
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#0F2942]"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
                 />
                 <input
                   type="text"
                   value={form.bankAccountNumber}
                   onChange={(e) => update('bankAccountNumber', e.target.value)}
                   placeholder="Account Number"
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:border-[#0F2942]"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
                 />
               </div>
               <input
@@ -287,14 +310,14 @@ export function BusinessSettingsScreen({
                 value={form.bankAccountName}
                 onChange={(e) => update('bankAccountName', e.target.value)}
                 placeholder="Account Holder Name"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#0F2942]"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
               />
             </div>
 
             <div className="pt-2">
               <button
                 type="submit"
-                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#0F2942] hover:bg-[#173B5E] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
+                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#0F172A] to-[#1E293B] dark:from-indigo-600 dark:to-blue-600 hover:brightness-110 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-sm"
               >
                 {savedNotice ? (
                   <>

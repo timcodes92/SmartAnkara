@@ -35,6 +35,7 @@ import {
 
 const BUSINESS_STORAGE_KEY = 'smartankara_business_v1';
 const DOCUMENTS_STORAGE_KEY = 'smartankara_documents_v1';
+const THEME_STORAGE_KEY = 'timquote_theme_v1';
 
 function loadBusinessSettings(): BusinessSettings {
   try {
@@ -57,9 +58,21 @@ function loadRecentDocuments(): QuoteDocument[] {
   }
 }
 
+function loadInitialDarkMode(): boolean {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark') return true;
+    if (saved === 'light') return false;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   const [businessSettings, setBusinessSettings] = useState<BusinessSettings>(loadBusinessSettings);
   const [recentDocuments, setRecentDocuments] = useState<QuoteDocument[]>(loadRecentDocuments);
+  const [isDark, setIsDark] = useState<boolean>(loadInitialDarkMode);
 
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('create');
   const [docType, setDocType] = useState<DocType>('quotation');
@@ -82,6 +95,20 @@ export default function App() {
 
   const proActive = isProLicenseActive(proLicense);
   const freeUsesRemaining = proActive ? null : Math.max(0, FREE_USAGE_LIMIT - usageCount);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [isDark]);
 
   useEffect(() => {
     try {
@@ -228,12 +255,15 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-20 md:pb-6">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#F1F5F9] to-[#E2E8F0] dark:from-[#0B1120] dark:to-[#0F172A] text-slate-900 dark:text-slate-100 pb-20 lg:pb-6 transition-colors">
       <TopNav
         activeScreen={activeScreen}
         hasDocument={Boolean(activeDocument)}
         proLicense={proActive ? proLicense : null}
         showInstallButton={!isInstalled}
+        isDark={isDark}
+        onToggleTheme={() => setIsDark((prev) => !prev)}
+        onOpenUpgrade={() => setShowUpgradeModal(true)}
         onInstallClick={handleInstallClick}
         onNavigate={(screen) => {
           if ((screen === 'edit' || screen === 'preview') && !activeDocument) return;
@@ -292,13 +322,13 @@ export default function App() {
         )}
       </main>
 
-      <footer className="no-print border-t border-slate-200/80 bg-white/70 mt-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-slate-400">
-          <span>SmartAnkara</span>
+      <footer className="no-print border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xs mt-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-slate-400 dark:text-slate-500">
+          <span>TimQuote</span>
           <button
             type="button"
             onClick={() => setShowAdminModal(true)}
-            className="text-xs text-slate-400 hover:text-slate-600 transition-colors px-2 py-1 rounded"
+            className="text-xs text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors px-2 py-1 rounded"
           >
             Admin
           </button>

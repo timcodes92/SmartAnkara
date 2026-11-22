@@ -111,12 +111,12 @@ export function PreviewExportScreen({
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
       {/* Non-Printable Action Toolbar */}
-      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4">
+      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-sm shadow-slate-900/5">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onBackToEdit}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Edit</span>
@@ -126,10 +126,10 @@ export function PreviewExportScreen({
             <button
               type="button"
               onClick={onGoToSettings}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-950 text-amber-900 dark:text-amber-200 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors"
             >
               <Building2 className="w-4 h-4" />
-              <span>Add Business Logo & Pay Details</span>
+              <span>Add Business Logo &amp; Pay Details</span>
             </button>
           )}
         </div>
@@ -138,11 +138,11 @@ export function PreviewExportScreen({
           <button
             type="button"
             onClick={handleCopyMessage}
-            className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
           >
             {copied ? (
               <>
-                <Check className="w-4 h-4 text-emerald-600" />
+                <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Copied</span>
               </>
             ) : (
@@ -166,7 +166,7 @@ export function PreviewExportScreen({
           <button
             type="button"
             onClick={() => window.print()}
-            className="min-h-[44px] px-5 py-2 rounded-xl bg-[#0F2942] hover:bg-[#173B5E] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors shadow-sm"
+            className="min-h-[44px] px-5 py-2 rounded-xl bg-gradient-to-r from-[#0F172A] to-[#1E293B] dark:from-indigo-600 dark:to-blue-600 hover:brightness-110 text-white text-sm font-semibold inline-flex items-center gap-2 transition-all shadow-sm"
           >
             <Printer className="w-4 h-4" />
             <span>Print / Save PDF</span>
@@ -174,10 +174,10 @@ export function PreviewExportScreen({
         </div>
       </div>
 
-      {/* Printable A4 Business Document Sheet */}
-      <div className="print-only-container bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        {/* Top Navy Accent Strip */}
-        <div className="h-2.5 bg-[#0F2942]" />
+      {/* Printable A4 Business Document Sheet (Always crisp white paper + dark navy ink for print fidelity) */}
+      <div className="print-only-container bg-white text-slate-900 border border-slate-200/80 dark:border-slate-700 rounded-2xl shadow-lg shadow-slate-900/10 overflow-hidden">
+        {/* Top Navy & Indigo Accent Strip */}
+        <div className="h-2.5 bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#312E81]" />
 
         <div className="p-6 sm:p-10 md:p-12 space-y-8">
           {/* Header: Business Info + Document Title */}
@@ -191,18 +191,18 @@ export function PreviewExportScreen({
                   className="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-xl border border-slate-100 bg-white p-1 shrink-0"
                 />
               ) : (
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#0F2942] text-white font-display font-bold text-xl flex items-center justify-center shrink-0">
-                  {(business.businessName || 'SA')
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#0F172A] text-white font-display font-bold text-xl flex items-center justify-center shrink-0">
+                  {(business.businessName || 'TQ')
                     .split(' ')
                     .filter(Boolean)
                     .slice(0, 2)
                     .map((w) => w[0]?.toUpperCase())
-                    .join('') || 'SA'}
+                    .join('') || 'TQ'}
                 </div>
               )}
 
               <div>
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0F2942]">
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A]">
                   {business.businessName || 'Your Business Name'}
                 </h2>
                 {business.phone && (
@@ -215,7 +215,7 @@ export function PreviewExportScreen({
             </div>
 
             <div className="sm:text-right">
-              <div className="inline-block font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#0F2942]">
+              <div className="inline-block font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#0F172A]">
                 {docHeading}
               </div>
               <div className="mt-2.5 space-y-1 text-xs sm:text-sm text-slate-600">
@@ -254,7 +254,7 @@ export function PreviewExportScreen({
             </div>
             <div>
               <p className="text-xs font-semibold text-slate-400 mb-1">{labels.project}</p>
-              <p className="text-sm sm:text-base font-semibold text-[#0F2942]">
+              <p className="text-sm sm:text-base font-semibold text-[#0F172A]">
                 {document.jobTitle || (isSwahili ? 'Huduma na Vifaa' : 'Services & Materials')}
               </p>
             </div>
@@ -264,7 +264,7 @@ export function PreviewExportScreen({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#0F2942] text-white text-xs font-semibold">
+                <tr className="bg-[#0F172A] text-white text-xs font-semibold">
                   <th className="py-3 pl-4 pr-3 rounded-tl-lg w-[8%]">#</th>
                   <th className="py-3 px-3 w-[44%]">{labels.itemDesc}</th>
                   <th className="py-3 px-3 text-right w-[10%]">{labels.qty}</th>
@@ -310,7 +310,7 @@ export function PreviewExportScreen({
             <div className="md:col-span-7 space-y-5">
               {hasPaymentMethods && (
                 <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
-                  <h3 className="font-display text-xs font-bold text-[#0F2942] mb-2.5">
+                  <h3 className="font-display text-xs font-bold text-[#0F172A] mb-2.5">
                     {labels.paymentTitle}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs sm:text-sm">
@@ -402,7 +402,7 @@ export function PreviewExportScreen({
                   )}
                 </div>
 
-                <div className="bg-[#0F2942] text-white px-4 py-3.5 flex items-center justify-between">
+                <div className="bg-[#0F172A] text-white px-4 py-3.5 flex items-center justify-between">
                   <span className="font-display text-sm font-bold tracking-wide">
                     {labels.grandTotal}
                   </span>
@@ -420,7 +420,7 @@ export function PreviewExportScreen({
             <div className="sm:text-right">
               <div className="w-44 border-b border-slate-300 mb-1.5 sm:ml-auto" />
               <p className="font-medium text-slate-600">
-                {labels.preparedBy}: {business.businessName || 'SmartAnkara'}
+                {labels.preparedBy}: {business.businessName || 'TimQuote'}
               </p>
             </div>
           </div>
