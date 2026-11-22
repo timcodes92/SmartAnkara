@@ -4,48 +4,72 @@ import fs from "fs";
 import { createServer as createHttpServer } from "http";
 import path from "path";
 import { fileURLToPath } from "url";
-import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = 3000;
 
-function getAiClient() {
-  const apiKey = process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
+function getServerApiKey(): string {
+  const apiKey = (process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
-    throw new Error("SERVER_CONFIG_MISSING");
+    throw new Error("GEMINI_API_KEY is not configured in environment variables.");
   }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        "User-Agent": "aistudio-build",
-      },
-    },
-  });
+  return apiKey;
 }
 
 function stripMarkdownCodeFences(raw: string): string {
-  let text = raw.trim();
-  if (text.startsWith("```")) {
-    text = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-  }
-  return text;
+  return raw
+    .replace(/```json/gi, "")
+    .replace(/```/g, "")
+    .trim();
 }
 
 function parseJsonSafe<T = Record<string, unknown>>(raw: string): T {
   const stripped = stripMarkdownCodeFences(raw);
   try {
     return JSON.parse(stripped) as T;
-  } catch {
+  } catch (err) {
     const firstBrace = stripped.indexOf("{");
     const lastBrace = stripped.lastIndexOf("}");
     if (firstBrace !== -1 && lastBrace > firstBrace) {
       return JSON.parse(stripped.slice(firstBrace, lastBrace + 1)) as T;
     }
-    throw new Error("INVALID_MODEL_JSON");
+    throw err instanceof Error ? err : new Error(String(err));
   }
+}
+
+interface GeminiRestResponse {
+  candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  error?: { code?: number; message?: string; status?: string };
+}
+
+async function callGeminiRest(
+  apiKey: string,
+  model: string,
+  body: Record<string, unknown>
+): Promise<{ status: number; data: GeminiRestResponse }> {
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": "aistudio-build",
+      },
+      body: JSON.stringify(body),
+    }
+  );
+
+  const rawText = await res.text();
+  let data: GeminiRestResponse = {};
+  try {
+    data = parseJsonSafe<GeminiRestResponse>(rawText);
+  } catch (err) {
+    throw new Error(err instanceof Error ? err.message : rawText || `HTTP ${res.status}`);
+  }
+
+  return { status: res.status, data };
 }
 
 async function startServer() {
@@ -57,7 +81,7 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  // Transcribe spoken Swahili / English / mixed voice note
+  // Transcribe spoken Swahili / English / mixed voice note via direct Gemini REST API
   app.post("/api/transcribe", async (req, res) => {
     try {
       const { audioBase64, mimeType } = req.body as {
@@ -73,30 +97,45 @@ async function startServer() {
         ? audioBase64.split(",")[1]
         : audioBase64;
 
-      const ai = getAiClient();
+      const apiKey = getServerApiKey();
       const safeMime =
         typeof mimeType === "string" && mimeType.startsWith("audio/")
           ? mimeType.split(";")[0]
           : "audio/webm";
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3.5-transcribe",
-        contents: {
-          parts: [
-            {
-              inlineData: {
-                mimeType: safeMime,
-                data: cleanBase64,
-              },
-            },
-            {
-              text: "Transcribe this voice note accurately. The speaker may speak Swahili, English, or mixed Swahili-English (including East African technical terms, quantities, and prices). Preserve numbers, currencies, item names, and client names faithfully. Output only the clean transcription text.",
-            },
-          ],
+      const parts = [
+        {
+          inlineData: {
+            mimeType: safeMime,
+            data: cleanBase64,
+          },
+        },
+        {
+          text: "Transcribe this voice note accurately (Swahili, English, or mixed Swahili-English). Preserve numbers, currencies, items, and client names. Output only the clean transcription text.",
+        },
+      ];
+
+      let result = await callGeminiRest(apiKey, "gemini-2.5-flash", {
+        contents: [{ role: "user", parts }],
+        generationConfig: {
+          thinkingConfig: { thinkingBudget: 0 },
         },
       });
 
-      const transcript = (response.text ?? "").trim();
+      if (result.status === 404 || result.data.error?.status === "NOT_FOUND") {
+        result = await callGeminiRest(apiKey, "gemini-3.5-transcribe", {
+          contents: [{ role: "user", parts }],
+        });
+      }
+
+      if (result.data.error?.message) {
+        return res.status(result.status || 500).json({ error: result.data.error.message });
+      }
+      if (result.status < 200 || result.status >= 300) {
+        return res.status(result.status).json({ error: `Transcription failed with status ${result.status}` });
+      }
+
+      const transcript = (result.data.candidates?.[0]?.content?.parts?.[0]?.text ?? "").trim();
       if (!transcript) {
         return res.status(422).json({
           error: "Could not detect clear speech in the recording. Please try again or type your notes.",
@@ -106,15 +145,12 @@ async function startServer() {
       return res.json({ transcript });
     } catch (err: unknown) {
       console.error("Transcription error:", err);
-      const message =
-        err instanceof Error && err.message === "SERVER_CONFIG_MISSING"
-          ? "Voice processing service is not configured yet."
-          : "Unable to transcribe audio right now. Please try again or type your job notes.";
+      const message = err instanceof Error ? err.message : String(err);
       return res.status(500).json({ error: message });
     }
   });
 
-  // Convert rough job notes into structured Quotation or Invoice + WhatsApp summary
+  // Convert rough job notes into structured Quotation or Invoice via direct Gemini REST API
   app.post("/api/generate-document", async (req, res) => {
     try {
       const {
@@ -137,7 +173,7 @@ async function startServer() {
         });
       }
 
-      const ai = getAiClient();
+      const apiKey = getServerApiKey();
 
       const languageLabel = outputLanguage === "sw" ? "Swahili (Kiswahili)" : "English";
       const docLabel =
@@ -152,26 +188,26 @@ async function startServer() {
       const systemInstruction = `Convert notes into JSON ${docLabel} in ${languageLabel} (${currency}).
 Swahili numbers: elfu=1000, laki=100000, milioni=1000000. Separate labor/ufundi/transport items. unitPrice is per unit (0 if unpriced). Extract clientName & clientPhone or "". Write brief documentNotes and polite WhatsApp summary (*bold* title/total${businessName ? `, from ${businessName}` : ""}) in ${languageLabel}.`;
 
-      const schemaConfig = {
-        type: Type.OBJECT,
+      const responseSchema = {
+        type: "OBJECT",
         properties: {
-          clientName: { type: Type.STRING },
-          clientPhone: { type: Type.STRING },
-          jobTitle: { type: Type.STRING },
+          clientName: { type: "STRING" },
+          clientPhone: { type: "STRING" },
+          jobTitle: { type: "STRING" },
           items: {
-            type: Type.ARRAY,
+            type: "ARRAY",
             items: {
-              type: Type.OBJECT,
+              type: "OBJECT",
               properties: {
-                description: { type: Type.STRING },
-                quantity: { type: Type.NUMBER },
-                unitPrice: { type: Type.NUMBER },
+                description: { type: "STRING" },
+                quantity: { type: "NUMBER" },
+                unitPrice: { type: "NUMBER" },
               },
               required: ["description", "quantity", "unitPrice"],
             },
           },
-          documentNotes: { type: Type.STRING },
-          whatsappMessage: { type: Type.STRING },
+          documentNotes: { type: "STRING" },
+          whatsappMessage: { type: "STRING" },
         },
         required: [
           "clientName",
@@ -185,37 +221,36 @@ Swahili numbers: elfu=1000, laki=100000, milioni=1000000. Separate labor/ufundi/
 
       const userContents = `Currency: ${currency} | Type: ${docType} | Language: ${languageLabel}\nNotes: ${notes.trim()}`;
 
-      let response;
-      try {
-        response = await ai.models.generateContent({
-          model: "gemini-2.5-flash",
-          contents: userContents,
-          config: {
-            systemInstruction,
+      let result = await callGeminiRest(apiKey, "gemini-2.5-flash", {
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: "user", parts: [{ text: userContents }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema,
+          thinkingConfig: { thinkingBudget: 0 },
+        },
+      });
+
+      if (result.status === 404 || result.data.error?.status === "NOT_FOUND") {
+        result = await callGeminiRest(apiKey, "gemini-3.1-flash-lite", {
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: "user", parts: [{ text: userContents }] }],
+          generationConfig: {
             responseMimeType: "application/json",
-            responseSchema: schemaConfig,
-            thinkingConfig: { thinkingBudget: 0 },
+            responseSchema,
+            thinkingConfig: { thinkingLevel: "MINIMAL" },
           },
         });
-      } catch (primaryErr: unknown) {
-        const msg = primaryErr instanceof Error ? primaryErr.message : String(primaryErr);
-        if (msg.includes("404") || msg.includes("NOT_FOUND")) {
-          response = await ai.models.generateContent({
-            model: "gemini-3.1-flash-lite",
-            contents: userContents,
-            config: {
-              systemInstruction,
-              responseMimeType: "application/json",
-              responseSchema: schemaConfig,
-              thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
-            },
-          });
-        } else {
-          throw primaryErr;
-        }
       }
 
-      const rawText = response.text ?? "{}";
+      if (result.data.error?.message) {
+        return res.status(result.status || 500).json({ error: result.data.error.message });
+      }
+      if (result.status < 200 || result.status >= 300) {
+        return res.status(result.status).json({ error: `Document generation failed with status ${result.status}` });
+      }
+
+      const rawText = result.data.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
       const parsed = parseJsonSafe<{
         clientName?: string;
         clientPhone?: string;
@@ -237,16 +272,16 @@ Swahili numbers: elfu=1000, laki=100000, milioni=1000000. Separate labor/ufundi/
         clientName: String(parsed.clientName || "").trim(),
         clientPhone: String(parsed.clientPhone || "").trim(),
         jobTitle: String(parsed.jobTitle || "").trim(),
-        items: safeItems.length > 0 ? safeItems : [{ description: notes.trim().slice(0, 80), quantity: 1, unitPrice: 0 }],
+        items:
+          safeItems.length > 0
+            ? safeItems
+            : [{ description: notes.trim().slice(0, 80), quantity: 1, unitPrice: 0 }],
         documentNotes: String(parsed.documentNotes || "").trim(),
         whatsappMessage: String(parsed.whatsappMessage || "").trim(),
       });
     } catch (err: unknown) {
       console.error("Generate document error:", err);
-      const message =
-        err instanceof Error && err.message === "SERVER_CONFIG_MISSING"
-          ? "Document generation service is not configured yet."
-          : "Unable to generate itemized document right now. Please try again.";
+      const message = err instanceof Error ? err.message : String(err);
       return res.status(500).json({ error: message });
     }
   });

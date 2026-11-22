@@ -1,5 +1,6 @@
 export interface ProLicense {
   customerName: string;
+  customerPhone?: string;
   expiryDate: string; // YYYY-MM-DD
   activatedAt: string;
   code: string;
@@ -8,7 +9,7 @@ export interface ProLicense {
 export const FREE_USAGE_LIMIT = 2;
 export const USAGE_COUNT_STORAGE_KEY = 'smartankara_usage_count_v1';
 export const PRO_LICENSE_STORAGE_KEY = 'smartankara_pro_license_v1';
-export const ADMIN_PASSWORD = 'TIM2026';
+export const ADMIN_PASSWORD = 'TimQuote@Mbeya#2026!';
 
 const KEY_SALT = 'SA#PRO#2026#CHRISTINA#TIM';
 
@@ -33,8 +34,16 @@ function base64UrlToUtf8(b64Url: string): string {
   return new TextDecoder().decode(bytes);
 }
 
-function computeKeyChecksum(customerName: string, expiryDate: string): string {
-  const input = `${KEY_SALT}|${customerName.trim()}|${expiryDate}`;
+function computeKeyChecksum(
+  customerName: string,
+  expiryDate: string,
+  customerPhone = ''
+): string {
+  const cleanName = customerName.trim();
+  const cleanPhone = customerPhone.trim().replace(/\s+/g, '');
+  const input = cleanPhone
+    ? `${KEY_SALT}|${cleanName}|${cleanPhone}|${expiryDate}`
+    : `${KEY_SALT}|${cleanName}|${expiryDate}`;
   let h1 = 0x811c9dc5;
   let h2 = 0x9e3779b9;
   for (let i = 0; i < input.length; i += 1) {
@@ -65,18 +74,24 @@ export function getExpiryDate30DaysFromToday(): string {
   return `${y}-${m}-${d}`;
 }
 
-export function generateActivationCode(customerName: string): {
+export function generateActivationCode(
+  customerName: string,
+  customerPhone: string
+): {
   code: string;
   customerName: string;
+  customerPhone: string;
   expiryDate: string;
 } {
   const cleanName = customerName.trim().replace(/\s+/g, ' ');
+  const cleanPhone = customerPhone.trim().replace(/\s+/g, '');
   const expiryDate = getExpiryDate30DaysFromToday();
-  const encodedPayload = utf8ToBase64Url(`${cleanName}|${expiryDate}`);
-  const checksum = computeKeyChecksum(cleanName, expiryDate);
+  const encodedPayload = utf8ToBase64Url(`${cleanName}|${cleanPhone}|${expiryDate}`);
+  const checksum = computeKeyChecksum(cleanName, expiryDate, cleanPhone);
   return {
     code: `SA-${encodedPayload}-${checksum}`,
     customerName: cleanName,
+    customerPhone: cleanPhone,
     expiryDate,
   };
 }
@@ -121,16 +136,24 @@ export function verifyActivationCode(
     };
   }
 
-  const lastPipeIdx = decoded.lastIndexOf('|');
-  if (lastPipeIdx <= 0) {
+  const parts = decoded.split('|');
+  let customerName = '';
+  let customerPhone = '';
+  let expiryDate = '';
+
+  if (parts.length >= 3) {
+    expiryDate = parts[parts.length - 1].trim();
+    customerPhone = parts[parts.length - 2].trim();
+    customerName = parts.slice(0, parts.length - 2).join('|').trim();
+  } else if (parts.length === 2) {
+    customerName = parts[0].trim();
+    expiryDate = parts[1].trim();
+  } else {
     return {
       valid: false,
       error: 'Invalid activation code data.',
     };
   }
-
-  const customerName = decoded.slice(0, lastPipeIdx).trim();
-  const expiryDate = decoded.slice(lastPipeIdx + 1).trim();
 
   if (!customerName || !/^\d{4}-\d{2}-\d{2}$/.test(expiryDate)) {
     return {
@@ -139,7 +162,7 @@ export function verifyActivationCode(
     };
   }
 
-  const expectedChecksum = computeKeyChecksum(customerName, expiryDate);
+  const expectedChecksum = computeKeyChecksum(customerName, expiryDate, customerPhone);
   if (providedChecksum !== expectedChecksum) {
     return {
       valid: false,
@@ -159,6 +182,7 @@ export function verifyActivationCode(
     valid: true,
     license: {
       customerName,
+      customerPhone: customerPhone || undefined,
       expiryDate,
       activatedAt: new Date().toISOString(),
       code: trimmed,

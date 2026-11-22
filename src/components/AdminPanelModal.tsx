@@ -13,9 +13,11 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
   const [generated, setGenerated] = useState<{
     code: string;
     customerName: string;
+    customerPhone: string;
     expiryDate: string;
   } | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -35,8 +37,8 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
 
   function handleGenerateSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!customerName.trim()) return;
-    const result = generateActivationCode(customerName);
+    if (!customerName.trim() || !customerPhone.trim()) return;
+    const result = generateActivationCode(customerName, customerPhone);
     setGenerated(result);
     setCopiedCode(false);
   }
@@ -64,6 +66,7 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
     setAuthError(null);
     setGenerated(null);
     setCustomerName('');
+    setCustomerPhone('');
   }
 
   return (
@@ -155,9 +158,26 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
                   />
                 </div>
 
+                <div>
+                  <label
+                    htmlFor="admin-customer-phone"
+                    className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
+                  >
+                    Phone Number
+                  </label>
+                  <input
+                    id="admin-customer-phone"
+                    type="tel"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="e.g. 0714220330"
+                    className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white placeholder:font-sans focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                  />
+                </div>
+
                 <button
                   type="submit"
-                  disabled={!customerName.trim()}
+                  disabled={!customerName.trim() || !customerPhone.trim()}
                   className="w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] dark:bg-indigo-600 dark:hover:bg-indigo-500 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white text-sm font-semibold transition-colors"
                 >
                   Generate
@@ -166,13 +186,21 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
 
               {generated && (
                 <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-3">
-                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <span>
-                      Customer:{' '}
-                      <strong className="text-slate-900 dark:text-white">
-                        {generated.customerName}
-                      </strong>
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <div>
+                      <span className="block">
+                        Customer:{' '}
+                        <strong className="text-slate-900 dark:text-white">
+                          {generated.customerName}
+                        </strong>
+                      </span>
+                      <span className="block font-mono mt-0.5">
+                        Phone:{' '}
+                        <strong className="text-slate-900 dark:text-white">
+                          {generated.customerPhone}
+                        </strong>
+                      </span>
+                    </div>
                     <span className="font-mono tabular-nums">
                       Valid until {generated.expiryDate}
                     </span>

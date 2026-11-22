@@ -318,15 +318,13 @@ export default function App() {
       </main>
 
       <footer className="no-print border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xs mt-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-slate-400 dark:text-slate-500">
-          <span>TimQuote</span>
-          <button
-            type="button"
-            onClick={() => setShowAdminModal(true)}
-            className="text-xs text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors px-2 py-1 rounded"
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-center text-xs text-slate-400 dark:text-slate-500">
+          <span
+            onDoubleClick={() => setShowAdminModal(true)}
+            className="select-none cursor-default"
           >
-            Admin
-          </button>
+            &copy; {new Date().getFullYear()} TimQuote. All rights reserved.
+          </span>
         </div>
       </footer>
 
