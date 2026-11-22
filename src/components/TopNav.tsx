@@ -1,4 +1,4 @@
-import { FileEdit, Mic, Printer, Building2, Plus, ShieldCheck } from 'lucide-react';
+import { FileEdit, Mic, Printer, Building2, Plus, ShieldCheck, Download } from 'lucide-react';
 import type { ActiveScreen } from '../types';
 import type { ProLicense } from '../utils/licensing';
 
@@ -6,6 +6,8 @@ interface TopNavProps {
   activeScreen: ActiveScreen;
   hasDocument: boolean;
   proLicense: ProLicense | null;
+  showInstallButton: boolean;
+  onInstallClick: () => void;
   onNavigate: (screen: ActiveScreen) => void;
   onStartNew: () => void;
 }
@@ -14,6 +16,8 @@ export function TopNav({
   activeScreen,
   hasDocument,
   proLicense,
+  showInstallButton,
+  onInstallClick,
   onNavigate,
   onStartNew,
 }: TopNavProps) {
@@ -28,17 +32,17 @@ export function TopNav({
     <>
       {/* Desktop & Mobile Top Header (3-zone contract) */}
       <header className="no-print sticky top-0 z-30 bg-[#0F2942] text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
           {/* Zone 1: Single-line brand wordmark */}
           <button
             type="button"
             onClick={() => onNavigate('create')}
-            className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg py-1"
+            className="flex items-center gap-2 text-left whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg py-1"
           >
-            <span className="w-8 h-8 rounded-lg bg-white text-[#0F2942] font-display font-extrabold text-sm flex items-center justify-center tracking-tight shrink-0">
+            <span className="hidden sm:flex w-8 h-8 rounded-lg bg-white text-[#0F2942] font-display font-extrabold text-sm items-center justify-center tracking-tight shrink-0">
               SA
             </span>
-            <span className="font-display font-bold text-lg tracking-tight text-white whitespace-nowrap shrink-0">
+            <span className="font-display font-bold text-base sm:text-lg tracking-tight text-white whitespace-nowrap shrink-0">
               SmartAnkara
             </span>
           </button>
@@ -67,31 +71,41 @@ export function TopNav({
             })}
           </nav>
 
-          {/* Zone 3: Pro status (when active) + single primary action */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zone 3: Pro status (when active) + Install App + New Quote */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {proLicense && (
               <span
                 title={`Pro Member: ${proLicense.customerName} (Valid until ${proLicense.expiryDate})`}
-                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-200 whitespace-nowrap truncate max-w-[200px]"
+                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-200 whitespace-nowrap truncate max-w-[180px] mr-1"
               >
                 <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
                 <span className="truncate">Pro Member: {proLicense.customerName}</span>
               </span>
             )}
+            {showInstallButton && (
+              <button
+                type="button"
+                onClick={onInstallClick}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0"
+              >
+                <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span>Install App</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onStartNew}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg bg-white text-[#0F2942] hover:bg-slate-100 active:scale-[0.98] text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 shadow-sm"
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-2 min-h-[40px] rounded-lg bg-white text-[#0F2942] hover:bg-slate-100 active:scale-[0.98] text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 shadow-sm"
             >
-              <Plus className="w-4 h-4 shrink-0" />
+              <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span>New Quote</span>
             </button>
           </div>
         </div>
 
-        {/* Mobile Pro Member Header Strip */}
+        {/* Tablet/Mobile Pro Member Header Strip */}
         {proLicense && (
-          <div className="sm:hidden bg-[#0A1E30] border-t border-white/10 px-4 py-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-emerald-200">
+          <div className="lg:hidden bg-[#0A1E30] border-t border-white/10 px-4 py-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-emerald-200">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
             <span className="truncate">Pro Member: {proLicense.customerName}</span>
           </div>

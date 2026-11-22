@@ -6,6 +6,8 @@ import { PreviewExportScreen } from './components/PreviewExportScreen';
 import { BusinessSettingsScreen } from './components/BusinessSettingsScreen';
 import { UpgradeProModal } from './components/UpgradeProModal';
 import { AdminPanelModal } from './components/AdminPanelModal';
+import { InstallAppModal } from './components/InstallAppModal';
+import { usePWAInstall } from './hooks/usePWAInstall';
 import {
   DEFAULT_BUSINESS_SETTINGS,
   type ActiveScreen,
@@ -74,6 +76,9 @@ export default function App() {
   const [proLicense, setProLicense] = useState<ProLicense | null>(loadProLicense);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showAdminModal, setShowAdminModal] = useState(false);
+  const [showInstallModal, setShowInstallModal] = useState(false);
+
+  const { isInstalled, triggerInstall } = usePWAInstall();
 
   const proActive = isProLicenseActive(proLicense);
   const freeUsesRemaining = proActive ? null : Math.max(0, FREE_USAGE_LIMIT - usageCount);
@@ -215,12 +220,21 @@ export default function App() {
     setShowUpgradeModal(false);
   }
 
+  async function handleInstallClick() {
+    const outcome = await triggerInstall();
+    if (outcome === 'unavailable') {
+      setShowInstallModal(true);
+    }
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-20 md:pb-6">
       <TopNav
         activeScreen={activeScreen}
         hasDocument={Boolean(activeDocument)}
         proLicense={proActive ? proLicense : null}
+        showInstallButton={!isInstalled}
+        onInstallClick={handleInstallClick}
         onNavigate={(screen) => {
           if ((screen === 'edit' || screen === 'preview') && !activeDocument) return;
           setActiveScreen(screen);
@@ -300,6 +314,11 @@ export default function App() {
       <AdminPanelModal
         isOpen={showAdminModal}
         onClose={() => setShowAdminModal(false)}
+      />
+
+      <InstallAppModal
+        isOpen={showInstallModal}
+        onClose={() => setShowInstallModal(false)}
       />
     </div>
   );
