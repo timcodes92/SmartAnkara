@@ -582,10 +582,8 @@ export function CreateScreen({
             >
               {isGenerating ? (
                 <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  <span>
-                    {docType === 'invoice' ? 'Building Invoice...' : 'Building Quotation...'}
-                  </span>
+                  <Loader2 className="w-5 h-5 animate-spin text-amber-300" />
+                  <span className="animate-pulse">Inaandaa makadirio yako...</span>
                 </>
               ) : (
                 <>
@@ -598,6 +596,17 @@ export function CreateScreen({
                 </>
               )}
             </button>
+
+            {isGenerating && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex items-center justify-center gap-2.5 rounded-xl bg-indigo-50/90 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800/80 px-4 py-3 text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-indigo-200"
+              >
+                <Loader2 className="w-4 h-4 animate-spin text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <span className="animate-pulse">Inaandaa makadirio yako...</span>
+              </div>
+            )}
 
             {freeUsesRemaining !== null && (
               <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 pt-1">

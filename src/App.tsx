@@ -191,12 +191,15 @@ export default function App() {
 
       setActiveDocument(created);
       upsertRecentDocument(created);
+      setActiveScreen('edit');
       if (!proActive) {
         const nextCount = usageCount + 1;
         setUsageCount(nextCount);
         saveUsageCount(nextCount);
+        if (nextCount >= FREE_USAGE_LIMIT) {
+          setShowUpgradeModal(true);
+        }
       }
-      setActiveScreen('edit');
     } catch (err: unknown) {
       setErrorMessage(
         err instanceof Error
@@ -329,6 +332,7 @@ export default function App() {
 
       <UpgradeProModal
         isOpen={showUpgradeModal}
+        isLimitReached={!proActive && usageCount >= FREE_USAGE_LIMIT}
         onClose={() => setShowUpgradeModal(false)}
         onUnlocked={handleProUnlocked}
       />

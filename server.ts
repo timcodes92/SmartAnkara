@@ -4,7 +4,7 @@ import fs from "fs";
 import { createServer as createHttpServer } from "http";
 import path from "path";
 import { fileURLToPath } from "url";
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -149,78 +149,71 @@ async function startServer() {
             ? "Makadirio ya Bei (Quotation)"
             : "Quotation";
 
-      const systemInstruction = `You are a senior billing and estimating assistant for East African technicians, artisans, freelancers, and small business owners.
-Your job is to convert rough spoken or typed job notes (which may be in Swahili, English, or mixed Swahili-English/Sheng) into a clean, professional, itemized ${docLabel}.
+      const systemInstruction = `Convert notes into JSON ${docLabel} in ${languageLabel} (${currency}).
+Swahili numbers: elfu=1000, laki=100000, milioni=1000000. Separate labor/ufundi/transport items. unitPrice is per unit (0 if unpriced). Extract clientName & clientPhone or "". Write brief documentNotes and polite WhatsApp summary (*bold* title/total${businessName ? `, from ${businessName}` : ""}) in ${languageLabel}.`;
 
-Rules:
-1. All generated text fields (jobTitle, item descriptions, documentNotes, whatsappMessage) MUST be written in clear, polite, professional ${languageLabel}.
-2. Convert Swahili/colloquial East African number expressions accurately into numeric values:
-   - "elfu" = thousand (e.g., "elfu hamsini" = 50000, "elfu kumi na tano" = 15000, "50k" = 50000)
-   - "laki" = hundred thousand (e.g., "laki moja" = 100000, "laki moja na nusu" = 150000, "laki mbili" = 200000)
-   - "milioni" = million (e.g., "milioni moja" = 1000000)
-3. Separate labor/workmanship ("ufundi", "labour", "installation", "transport/usafiri") into its own clear line item when mentioned.
-4. For each item:
-   - "description": crisp, professional item or service name in ${languageLabel}
-   - "quantity": numeric quantity (default to 1 if unspecified)
-   - "unitPrice": numeric price PER SINGLE UNIT in ${currency}. Note: if the speaker says "sockets 6 kila moja 8,500" then quantity=6, unitPrice=8500. If the speaker says "sockets 6 zote 51,000" (total for all 6), calculate unitPrice = 8500 so quantity * unitPrice = 51000! If no price was mentioned at all for an item, set unitPrice to 0 so the user can fill it in.
-5. Extract "clientName" and "clientPhone" if mentioned in the notes; otherwise return empty strings "".
-6. Write a concise, polite "documentNotes" (payment terms or quote validity in ${languageLabel}, e.g., 14 days validity for quotes or payment upon completion for invoices).
-7. Write a polite, ready-to-send "whatsappMessage" in ${languageLabel} summarizing the ${docLabel}, listing the main scope briefly, stating the grand total clearly in ${currency}, and signing off warmly${businessName ? ` on behalf of ${businessName}` : ""}. Use clean WhatsApp formatting (*bold* for title and total) and keep it natural and respectful (e.g. "Habari..." / "Hello...").`;
-
-      const response = await ai.models.generateContent({
-        model: "gemini-4-hydrogen",
-        contents: `Currency: ${currency}\nDocument Type: ${docType}\nOutput Language: ${languageLabel}\nRough Job Notes:\n"""\n${notes.trim()}\n"""`,
-        config: {
-          systemInstruction,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              clientName: {
-                type: Type.STRING,
-                description: "Client full name or company if mentioned, otherwise empty string.",
+      const schemaConfig = {
+        type: Type.OBJECT,
+        properties: {
+          clientName: { type: Type.STRING },
+          clientPhone: { type: Type.STRING },
+          jobTitle: { type: Type.STRING },
+          items: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                description: { type: Type.STRING },
+                quantity: { type: Type.NUMBER },
+                unitPrice: { type: Type.NUMBER },
               },
-              clientPhone: {
-                type: Type.STRING,
-                description: "Client phone number if mentioned, otherwise empty string.",
-              },
-              jobTitle: {
-                type: Type.STRING,
-                description: "Short professional summary title of the job/project.",
-              },
-              items: {
-                type: Type.ARRAY,
-                description: "Itemized list of materials, parts, and labor.",
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    description: { type: Type.STRING },
-                    quantity: { type: Type.NUMBER },
-                    unitPrice: { type: Type.NUMBER },
-                  },
-                  required: ["description", "quantity", "unitPrice"],
-                },
-              },
-              documentNotes: {
-                type: Type.STRING,
-                description: "Polite terms, validity, or payment note for the bottom of the document.",
-              },
-              whatsappMessage: {
-                type: Type.STRING,
-                description: "Polite ready-to-send WhatsApp message summarizing the quote or invoice.",
-              },
+              required: ["description", "quantity", "unitPrice"],
             },
-            required: [
-              "clientName",
-              "clientPhone",
-              "jobTitle",
-              "items",
-              "documentNotes",
-              "whatsappMessage",
-            ],
           },
+          documentNotes: { type: Type.STRING },
+          whatsappMessage: { type: Type.STRING },
         },
-      });
+        required: [
+          "clientName",
+          "clientPhone",
+          "jobTitle",
+          "items",
+          "documentNotes",
+          "whatsappMessage",
+        ],
+      };
+
+      const userContents = `Currency: ${currency} | Type: ${docType} | Language: ${languageLabel}\nNotes: ${notes.trim()}`;
+
+      let response;
+      try {
+        response = await ai.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: userContents,
+          config: {
+            systemInstruction,
+            responseMimeType: "application/json",
+            responseSchema: schemaConfig,
+            thinkingConfig: { thinkingBudget: 0 },
+          },
+        });
+      } catch (primaryErr: unknown) {
+        const msg = primaryErr instanceof Error ? primaryErr.message : String(primaryErr);
+        if (msg.includes("404") || msg.includes("NOT_FOUND")) {
+          response = await ai.models.generateContent({
+            model: "gemini-3.1-flash-lite",
+            contents: userContents,
+            config: {
+              systemInstruction,
+              responseMimeType: "application/json",
+              responseSchema: schemaConfig,
+              thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+            },
+          });
+        } else {
+          throw primaryErr;
+        }
+      }
 
       const rawText = response.text ?? "{}";
       const parsed = parseJsonSafe<{

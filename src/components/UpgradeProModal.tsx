@@ -6,17 +6,20 @@ import {
   CheckCircle2,
   AlertCircle,
   Crown,
+  Lock,
 } from 'lucide-react';
 import { verifyActivationCode, type ProLicense } from '../utils/licensing';
 
 interface UpgradeProModalProps {
   isOpen: boolean;
+  isLimitReached?: boolean;
   onClose: () => void;
   onUnlocked: (license: ProLicense) => void;
 }
 
 export function UpgradeProModal({
   isOpen,
+  isLimitReached = false,
   onClose,
   onUnlocked,
 }: UpgradeProModalProps) {
@@ -60,55 +63,75 @@ export function UpgradeProModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="upgrade-pro-title"
-      className="no-print fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      className="no-print fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden my-auto">
-        {/* Deep Navy & Gold Accent Header */}
-        <div className="bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#1E1B4B] text-white px-5 py-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
-              <Crown className="w-4 h-4" />
+      <div
+        className={`bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden my-auto ${
+          isLimitReached
+            ? 'border-2 border-amber-400 dark:border-amber-500 shadow-amber-500/20'
+            : 'border border-slate-200 dark:border-slate-800'
+        }`}
+      >
+        {/* Bold Gold / Amber Warning Header with Crown & Lock Icon */}
+        <div className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 text-slate-950 px-5 py-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-xl bg-slate-950 text-amber-400 flex items-center justify-center shrink-0 shadow-md relative">
+              <Crown className="w-5 h-5" />
+              <Lock className="w-3 h-3 text-white absolute -bottom-1 -right-1 bg-amber-600 rounded-full p-0.5 box-content" />
             </span>
-            <h2 id="upgrade-pro-title" className="font-display text-lg font-bold truncate">
-              Upgrade to TimQuote Pro
-            </h2>
+            <div className="min-w-0">
+              <h2 id="upgrade-pro-title" className="font-display text-base sm:text-lg font-extrabold leading-tight">
+                {isLimitReached
+                  ? 'Free Limit Reached — Upgrade to Pro'
+                  : 'Upgrade to TimQuote Pro'}
+              </h2>
+              <p className="text-[11px] font-bold text-slate-900/80 uppercase tracking-wide mt-0.5">
+                TimQuote Pro · TZS 10,000 / Mwezi
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close upgrade dialog"
-            className="min-w-[40px] min-h-[40px] -mr-1.5 inline-flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+            className="min-w-[40px] min-h-[40px] -mr-1.5 inline-flex items-center justify-center rounded-xl text-slate-950/80 hover:text-slate-950 hover:bg-slate-950/10 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5">
-          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Unlock unlimited voice-to-quote and invoice generation, custom branding, PDF exports, and instant WhatsApp sharing.
-          </p>
+        <div className="p-5 sm:p-6 space-y-4">
+          {/* Bold Warning Notice */}
+          <div className="rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700/80 p-3.5 flex items-start gap-2.5">
+            <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <p className="text-xs sm:text-sm font-semibold text-amber-950 dark:text-amber-100 leading-relaxed">
+              {isLimitReached
+                ? 'Umefikia kikomo cha majaribio 2 ya bure! Lipia TZS 10,000/mwezi kufungua matumizi yasiyo na kikomo.'
+                : 'Lipia TZS 10,000/mwezi kufungua matumizi yasiyo na kikomo, PDF safi na WhatsApp sharing.'}
+            </p>
+          </div>
 
-          {/* Price & Payment Details */}
-          <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-3">
-            <div className="flex items-baseline justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-700">
+          {/* Payment Details */}
+          <div className="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2.5">
+            <div className="flex items-baseline justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Subscription Price
+                Malipo ya Mwezi
               </span>
-              <span className="font-display font-bold text-lg text-[#0F172A] dark:text-amber-400 tabular-nums">
-                TZS 10,000 / Month
+              <span className="font-display font-extrabold text-lg text-[#0F172A] dark:text-amber-400 tabular-nums">
+                TZS 10,000 / Mwezi
               </span>
             </div>
 
             <div className="space-y-1.5 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-slate-500 dark:text-slate-400">Simu / Lipa Namba:</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white select-all">
+                <span className="font-mono font-bold text-slate-900 dark:text-white select-all text-base">
                   0615509606
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-slate-500 dark:text-slate-400">Jina:</span>
-                <span className="font-semibold text-slate-900 dark:text-white">
+                <span className="font-bold text-slate-900 dark:text-white">
                   Christina Kayela
                 </span>
               </div>
@@ -120,13 +143,13 @@ export function UpgradeProModal({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors shadow-sm text-center"
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors shadow-md shadow-emerald-600/20 text-center"
           >
             <MessageCircle className="w-4 h-4 shrink-0" />
-            <span>Tuma Muamala via WhatsApp number above</span>
+            <span>Tuma Muamala WhatsApp</span>
           </a>
 
-          {/* Activation Code Unlock Box */}
+          {/* Enter Activation Code Unlock Box */}
           <form
             onSubmit={handleUnlockSubmit}
             className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3"
@@ -134,9 +157,9 @@ export function UpgradeProModal({
             <div>
               <label
                 htmlFor="activation-code-input"
-                className="block text-xs font-semibold text-[#0F172A] dark:text-slate-200 mb-1.5"
+                className="block text-xs font-bold text-[#0F172A] dark:text-slate-200 mb-1.5"
               >
-                Activation Code
+                Enter Activation Code
               </label>
               <div className="relative">
                 <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -148,8 +171,8 @@ export function UpgradeProModal({
                     setCodeInput(e.target.value);
                     if (error) setError(null);
                   }}
-                  placeholder="Enter your activation code (e.g. SA-...)"
-                  className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 pl-10 pr-3.5 text-sm font-mono text-slate-900 dark:text-white placeholder:font-sans placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                  placeholder="Enter Activation Code (e.g. SA-...)"
+                  className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 pl-10 pr-3.5 text-sm font-mono text-slate-900 dark:text-white placeholder:font-sans placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500"
                 />
               </div>
             </div>

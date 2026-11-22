@@ -97,13 +97,10 @@ export async function generateDocumentRequest(params: {
           ? 'Makadirio ya Bei (Quotation)'
           : 'Quotation';
 
-    const prompt = `Convert these rough job notes into a JSON ${docLabel} in ${languageLabel} using currency ${params.currency}.
-Return ONLY valid JSON with keys: clientName (string), clientPhone (string), jobTitle (string), items (array of {description, quantity, unitPrice}), documentNotes (string), whatsappMessage (string).
-Convert Swahili amounts (elfu=1000, laki=100000, milioni=1000000) accurately.
-${params.businessName ? `Business Name: ${params.businessName}\n` : ''}Notes:\n${params.notes.trim()}`;
+    const prompt = `Convert notes into JSON ${docLabel} in ${languageLabel} (${params.currency}) with keys: clientName, clientPhone, jobTitle, items ([{description, quantity, unitPrice}]), documentNotes, whatsappMessage. Swahili numbers: elfu=1000, laki=100000, milioni=1000000.${params.businessName ? ` Business: ${params.businessName}.` : ''}\nNotes: ${params.notes.trim()}`;
 
     const directRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${encodeURIComponent(clientKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(clientKey)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -111,6 +108,7 @@ ${params.businessName ? `Business Name: ${params.businessName}\n` : ''}Notes:\n$
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
+            thinkingConfig: { thinkingBudget: 0 },
           },
         }),
       }
