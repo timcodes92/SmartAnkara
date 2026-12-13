@@ -70,17 +70,22 @@ async function generateViaDirectRest(
     businessName: string;
   }
 ): Promise<GeneratedDocPayload> {
-  const languageLabel = params.outputLanguage === 'sw' ? 'Swahili (Kiswahili)' : 'English';
-  const docLabel =
-    params.docType === 'invoice'
-      ? params.outputLanguage === 'sw'
-        ? 'Ankara (Invoice)'
-        : 'Invoice'
-      : params.outputLanguage === 'sw'
-        ? 'Makadirio ya Bei (Quotation)'
-        : 'Quotation';
+  const languageMap: Record<OutputLanguage, string> = {
+    en: 'English',
+    ar: 'Arabic (العربية)',
+    zh: 'Chinese (Simplified Chinese / 中文)',
+    fr: 'French (Français)',
+    es: 'Spanish (Español)',
+    pt: 'Portuguese (Português)',
+    hi: 'Hindi (हिन्दी)',
+    de: 'German (Deutsch)',
+    ja: 'Japanese (日本語)',
+    sw: 'Swahili (Kiswahili)',
+  };
+  const languageLabel = languageMap[params.outputLanguage] || 'English';
+  const docLabel = params.docType === 'invoice' ? 'Invoice' : 'Quotation';
 
-  const prompt = `Convert notes into JSON ${docLabel} in ${languageLabel} (${params.currency}) with keys: clientName, clientPhone, jobTitle, items ([{description, quantity, unitPrice}]), documentNotes, whatsappMessage. Swahili numbers: elfu=1000, laki=100000, milioni=1000000. Separate labor/ufundi/transport items. unitPrice is per unit (0 if unpriced).${params.businessName ? ` Business: ${params.businessName}.` : ''}\nNotes: ${params.notes.trim()}`;
+  const prompt = `Convert rough job notes from any language into JSON ${docLabel} written in ${languageLabel} (${params.currency}) with keys: clientName, clientPhone, jobTitle, items ([{description, quantity, unitPrice}]), documentNotes, whatsappMessage. Convert spoken/colloquial numbers accurately (k=1000, elfu=1000, laki=100000, million=1000000). Separate labor/installation/transport items. unitPrice is per unit (0 if unpriced).${params.businessName ? ` Business: ${params.businessName}.` : ''}\nNotes: ${params.notes.trim()}`;
 
   let result = await fetchGeminiRest(apiKey, 'gemini-2.5-flash', {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -182,7 +187,7 @@ export async function transcribeAudioRequest(
           parts: [
             { inlineData: { mimeType: safeMime, data: cleanBase64 } },
             {
-              text: 'Transcribe this voice note accurately (Swahili, English, or mixed Swahili-English). Output only the clean transcription text.',
+              text: 'Transcribe this voice note accurately in any spoken language or mix of languages (English, Arabic, Chinese, French, Spanish, Portuguese, Hindi, German, Japanese, Swahili, etc.). Output only the clean transcription text.',
             },
           ],
         },
@@ -200,7 +205,7 @@ export async function transcribeAudioRequest(
             parts: [
               { inlineData: { mimeType: safeMime, data: cleanBase64 } },
               {
-                text: 'Transcribe this voice note accurately (Swahili, English, or mixed Swahili-English). Output only the clean transcription text.',
+                text: 'Transcribe this voice note accurately in any spoken language or mix of languages (English, Arabic, Chinese, French, Spanish, Portuguese, Hindi, German, Japanese, Swahili, etc.). Output only the clean transcription text.',
               },
             ],
           },

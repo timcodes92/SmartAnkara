@@ -81,7 +81,7 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  // Transcribe spoken Swahili / English / mixed voice note via direct Gemini REST API
+  // Transcribe voice note in any language via direct Gemini REST API
   app.post("/api/transcribe", async (req, res) => {
     try {
       const { audioBase64, mimeType } = req.body as {
@@ -111,7 +111,7 @@ async function startServer() {
           },
         },
         {
-          text: "Transcribe this voice note accurately (Swahili, English, or mixed Swahili-English). Preserve numbers, currencies, items, and client names. Output only the clean transcription text.",
+          text: "Transcribe this voice note accurately in any spoken language or mix of languages (English, Arabic, Chinese, French, Spanish, Portuguese, Hindi, German, Japanese, Swahili, etc.). Preserve numbers, currencies, items, and client names. Output only the clean transcription text.",
         },
       ];
 
@@ -163,7 +163,7 @@ async function startServer() {
         notes?: string;
         docType?: "quotation" | "invoice";
         currency?: "TZS" | "USD" | "KES";
-        outputLanguage?: "en" | "sw";
+        outputLanguage?: string;
         businessName?: string;
       };
 
@@ -175,18 +175,23 @@ async function startServer() {
 
       const apiKey = getServerApiKey();
 
-      const languageLabel = outputLanguage === "sw" ? "Swahili (Kiswahili)" : "English";
-      const docLabel =
-        docType === "invoice"
-          ? outputLanguage === "sw"
-            ? "Ankara (Invoice)"
-            : "Invoice"
-          : outputLanguage === "sw"
-            ? "Makadirio ya Bei (Quotation)"
-            : "Quotation";
+      const languageMap: Record<string, string> = {
+        en: "English",
+        ar: "Arabic (العربية)",
+        zh: "Chinese (Simplified Chinese / 中文)",
+        fr: "French (Français)",
+        es: "Spanish (Español)",
+        pt: "Portuguese (Português)",
+        hi: "Hindi (हिन्दी)",
+        de: "German (Deutsch)",
+        ja: "Japanese (日本語)",
+        sw: "Swahili (Kiswahili)",
+      };
+      const languageLabel = languageMap[outputLanguage] || "English";
+      const docLabel = docType === "invoice" ? "Invoice" : "Quotation";
 
-      const systemInstruction = `Convert notes into JSON ${docLabel} in ${languageLabel} (${currency}).
-Swahili numbers: elfu=1000, laki=100000, milioni=1000000. Separate labor/ufundi/transport items. unitPrice is per unit (0 if unpriced). Extract clientName & clientPhone or "". Write brief documentNotes and polite WhatsApp summary (*bold* title/total${businessName ? `, from ${businessName}` : ""}) in ${languageLabel}.`;
+      const systemInstruction = `Convert rough job notes from any language into a JSON ${docLabel} written in ${languageLabel} (${currency}).
+Convert spoken/colloquial number expressions accurately (e.g. k=1000, thousand, elfu=1000, laki=100000, million=1000000). Separate labor/installation/transport items. unitPrice is per unit (0 if unpriced). Extract clientName & clientPhone or "". Write brief documentNotes and a polite client summary message (*bold* title/total${businessName ? `, from ${businessName}` : ""}) in ${languageLabel}.`;
 
       const responseSchema = {
         type: "OBJECT",

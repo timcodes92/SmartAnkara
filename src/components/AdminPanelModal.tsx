@@ -153,7 +153,7 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
                     autoFocus
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="e.g. Juma Hassan"
+                    placeholder="e.g. Alex Morgan"
                     className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
                   />
                 </div>
@@ -170,7 +170,7 @@ export function AdminPanelModal({ isOpen, onClose }: AdminPanelModalProps) {
                     type="tel"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="e.g. 0714220330"
+                    placeholder="e.g. +1 555 220 3300"
                     className="w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white placeholder:font-sans focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
                   />
                 </div>

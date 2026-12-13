@@ -114,8 +114,10 @@ export default function App() {
     const root = document.documentElement;
     if (isDark) {
       root.classList.add('dark');
+      root.style.colorScheme = 'dark';
     } else {
       root.classList.remove('dark');
+      root.style.colorScheme = 'light';
     }
     try {
       localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
@@ -263,7 +265,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#F1F5F9] to-[#E2E8F0] dark:from-[#0B1120] dark:to-[#0F172A] text-slate-900 dark:text-slate-100 pb-20 lg:pb-6 transition-colors">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#FFF5F8] via-[#FDF2F8] to-[#FCE7F3] dark:from-[#050811] dark:via-[#090F1D] dark:to-[#0F172A] text-slate-900 dark:text-slate-100 pb-20 lg:pb-6 transition-colors">
       <TopNav
         activeScreen={activeScreen}
         hasDocument={Boolean(activeDocument)}
@@ -291,6 +293,8 @@ export default function App() {
             errorMessage={errorMessage}
             recentDocuments={recentDocuments}
             freeUsesRemaining={freeUsesRemaining}
+            isDark={isDark}
+            onSetDarkMode={setIsDark}
             onChangeDocType={setDocType}
             onChangeCurrency={setCurrency}
             onChangeOutputLanguage={setOutputLanguage}

@@ -9,13 +9,14 @@ import {
   RefreshCw,
   ArrowLeft,
 } from 'lucide-react';
-import type {
-  BusinessSettings,
-  CurrencyCode,
-  DocType,
-  LineItem,
-  OutputLanguage,
-  QuoteDocument,
+import {
+  SUPPORTED_LANGUAGES,
+  type BusinessSettings,
+  type CurrencyCode,
+  type DocType,
+  type LineItem,
+  type OutputLanguage,
+  type QuoteDocument,
 } from '../types';
 import {
   buildSyncedWhatsAppMessage,
@@ -142,8 +143,8 @@ export function EditDocumentScreen({
               onChange={(e) => updateField('docType', e.target.value as DocType)}
               className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
             >
-              <option value="quotation">Quotation (Makadirio)</option>
-              <option value="invoice">Invoice (Ankara)</option>
+              <option value="quotation">Quotation (عرض سعر · 报价单)</option>
+              <option value="invoice">Invoice (فاتورة · 发票)</option>
             </select>
           </div>
 
@@ -168,8 +169,11 @@ export function EditDocumentScreen({
                 aria-label="Language"
                 className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-2.5 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
               >
-                <option value="en">English</option>
-                <option value="sw">Swahili</option>
+                {SUPPORTED_LANGUAGES.map((lang) => (
+                  <option key={lang.code} value={lang.code}>
+                    {lang.label}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -206,7 +210,7 @@ export function EditDocumentScreen({
               type="text"
               value={document.clientName}
               onChange={(e) => updateField('clientName', e.target.value)}
-              placeholder="e.g. Mama Asha / Horizon Ltd"
+              placeholder="e.g. Alex Morgan / Horizon Ltd"
               className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
             />
           </div>
@@ -219,7 +223,7 @@ export function EditDocumentScreen({
               type="tel"
               value={document.clientPhone}
               onChange={(e) => updateField('clientPhone', e.target.value)}
-              placeholder="e.g. +255 712 345 678"
+              placeholder="e.g. +1 555 234 5678"
               className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
             />
           </div>

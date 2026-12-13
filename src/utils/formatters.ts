@@ -49,15 +49,12 @@ export function calculateTotals(
   };
 }
 
-export function generateDocNumber(docType: DocType, language: OutputLanguage): string {
+export function generateDocNumber(docType: DocType, _language: OutputLanguage): string {
   const now = new Date();
   const year = now.getFullYear().toString().slice(-2);
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const randomSeq = String(Math.floor(100 + Math.random() * 900));
-  if (docType === 'invoice') {
-    return language === 'sw' ? `ANK-${year}${month}-${randomSeq}` : `INV-${year}${month}-${randomSeq}`;
-  }
-  return language === 'sw' ? `MKD-${year}${month}-${randomSeq}` : `QTN-${year}${month}-${randomSeq}`;
+  return docType === 'invoice' ? `INV-${year}${month}-${randomSeq}` : `QTN-${year}${month}-${randomSeq}`;
 }
 
 export function getTodayIso(): string {
@@ -72,16 +69,127 @@ export function getFutureIso(days: number): string {
 
 export function buildWhatsAppUrl(phone: string, message: string): string {
   const encodedMsg = encodeURIComponent(message);
-  let digits = (phone || '').replace(/\D/g, '');
-  if (digits.startsWith('0') && digits.length === 10) {
-    // Normalize local East African 07xx / 06xx number to +255 default if user omitted country code
-    digits = `255${digits.slice(1)}`;
-  }
+  const digits = (phone || '').replace(/\D/g, '');
   if (digits.length >= 9) {
     return `https://wa.me/${digits}?text=${encodedMsg}`;
   }
   return `https://wa.me/?text=${encodedMsg}`;
 }
+
+const MESSAGE_TEMPLATES: Record<
+  OutputLanguage,
+  {
+    hello: string;
+    invoice: string;
+    quotation: string;
+    intro: (docTitle: string, docNumber: string, jobTitle: string) => string;
+    more: (count: number) => string;
+    total: string;
+    payment: string;
+    closing: string;
+  }
+> = {
+  en: {
+    hello: 'Hello',
+    invoice: 'Invoice',
+    quotation: 'Quotation',
+    intro: (t, n, j) => `Please find your *${t}* (${n}) for *${j || 'Requested Services'}*:`,
+    more: (c) => `\n...and ${c} more item(s).`,
+    total: 'Grand Total',
+    payment: 'Payment Details',
+    closing: 'Thank you for your business,',
+  },
+  ar: {
+    hello: 'مرحباً',
+    invoice: 'فاتورة',
+    quotation: 'عرض سعر',
+    intro: (t, n, j) => `نرفق لكم *${t}* (${n}) بخصوص *${j || 'الخدمات المطلوبة'}*:`,
+    more: (c) => `\n...و ${c} بنود إضافية.`,
+    total: 'الإجمالي الكلي',
+    payment: 'تفاصيل الدفع',
+    closing: 'شكراً لتعاملكم معنا،',
+  },
+  zh: {
+    hello: '您好',
+    invoice: '发票',
+    quotation: '报价单',
+    intro: (t, n, j) => `这是您的 *${t}* (${n})，项目：*${j || '相关服务'}*：`,
+    more: (c) => `\n...另有 ${c} 项。`,
+    total: '总计',
+    payment: '付款方式',
+    closing: '感谢您的惠顾，',
+  },
+  fr: {
+    hello: 'Bonjour',
+    invoice: 'Facture',
+    quotation: 'Devis',
+    intro: (t, n, j) => `Veuillez trouver votre *${t}* (${n}) pour *${j || 'Prestations demandées'}* :`,
+    more: (c) => `\n...et ${c} autre(s) article(s).`,
+    total: 'Total TTC',
+    payment: 'Coordonnées de paiement',
+    closing: 'Merci pour votre confiance,',
+  },
+  es: {
+    hello: 'Hola',
+    invoice: 'Factura',
+    quotation: 'Presupuesto',
+    intro: (t, n, j) => `Adjunto encontrará su *${t}* (${n}) para *${j || 'Servicios solicitados'}*:`,
+    more: (c) => `\n...y ${c} artículo(s) más.`,
+    total: 'Total General',
+    payment: 'Detalles de pago',
+    closing: 'Gracias por su preferencia,',
+  },
+  pt: {
+    hello: 'Olá',
+    invoice: 'Fatura',
+    quotation: 'Orçamento',
+    intro: (t, n, j) => `Segue o seu *${t}* (${n}) referente a *${j || 'Serviços solicitados'}*:`,
+    more: (c) => `\n...e mais ${c} item(ns).`,
+    total: 'Total Geral',
+    payment: 'Dados de pagamento',
+    closing: 'Obrigado pela preferência,',
+  },
+  hi: {
+    hello: 'नमस्ते',
+    invoice: 'चालान (Invoice)',
+    quotation: 'कोटेशन (Quotation)',
+    intro: (t, n, j) => `*${j || 'सेवाओं'}* के लिए आपका *${t}* (${n}) नीचे दिया गया है:`,
+    more: (c) => `\n...और ${c} अतिरिक्त आइटम।`,
+    total: 'कुल योग',
+    payment: 'भुगतान विवरण',
+    closing: 'आपके व्यवसाय के लिए धन्यवाद,',
+  },
+  de: {
+    hello: 'Hallo',
+    invoice: 'Rechnung',
+    quotation: 'Angebot',
+    intro: (t, n, j) => `Anbei erhalten Sie Ihr *${t}* (${n}) für *${j || 'Angefragte Leistungen'}*:`,
+    more: (c) => `\n...und ${c} weitere Position(en).`,
+    total: 'Gesamtbetrag',
+    payment: 'Zahlungsdetails',
+    closing: 'Vielen Dank für Ihren Auftrag,',
+  },
+  ja: {
+    hello: 'お世話になっております',
+    invoice: '請求書',
+    quotation: 'お見積書',
+    intro: (t, n, j) => `*${j || 'ご依頼内容'}* の *${t}* (${n}) をお送りいたします。`,
+    more: (c) => `\n...他 ${c} 件。`,
+    total: '合計金額',
+    payment: 'お支払い先',
+    closing: 'よろしくお願いいたします。',
+  },
+  sw: {
+    hello: 'Habari',
+    invoice: 'Ankara (Invoice)',
+    quotation: 'Makadirio ya Bei (Quotation)',
+    intro: (t, n, j) => `Tafadhali pokea *${t}* (${n}) kwa ajili ya *${j || 'Huduma'}*:`,
+    more: (c) => `\n...na vipengele vingine ${c}.`,
+    total: 'Jumla Kuu',
+    payment: 'Malipo',
+    closing: 'Asante kwa kuendelea kufanya kazi na',
+  },
+};
 
 export function buildSyncedWhatsAppMessage(
   doc: QuoteDocument,
@@ -91,6 +199,7 @@ export function buildSyncedWhatsAppMessage(
   const formattedTotal = formatMoney(grandTotal, doc.currency);
   const clientGreeting = doc.clientName ? ` ${doc.clientName}` : '';
   const sender = business.businessName ? business.businessName : 'TimQuote';
+  const tpl = MESSAGE_TEMPLATES[doc.outputLanguage] || MESSAGE_TEMPLATES.en;
 
   const topItems = doc.items
     .filter((i) => i.description.trim())
@@ -105,50 +214,25 @@ export function buildSyncedWhatsAppMessage(
     .join('\n');
 
   const moreCount = Math.max(0, doc.items.length - 5);
+  const docTitle = doc.docType === 'invoice' ? tpl.invoice : tpl.quotation;
+  const moreLine = moreCount > 0 ? tpl.more(moreCount) : '';
 
-  if (doc.outputLanguage === 'sw') {
-    const docTitle = doc.docType === 'invoice' ? 'Ankara (Invoice)' : 'Makadirio ya Bei (Quotation)';
-    const moreLine = moreCount > 0 ? `\n...na vipengele vingine ${moreCount}.` : '';
-    const paymentLine =
-      doc.docType === 'invoice' && (business.lipaNamba || business.mpesa || business.mixxByYas || business.airtelMoney)
-        ? `\n\n*Malipo:* ${
-            [
-              business.lipaNamba ? `Lipa Namba: ${business.lipaNamba}` : '',
-              business.mpesa ? `M-Pesa: ${business.mpesa}` : '',
-              business.mixxByYas ? `Mixx by Yas: ${business.mixxByYas}` : '',
-              business.airtelMoney ? `Airtel Money: ${business.airtelMoney}` : '',
-            ]
-              .filter(Boolean)
-              .join(' | ')
-          }`
-        : '';
+  const paymentChannels = [
+    business.lipaNamba ? `Paybill / Till: ${business.lipaNamba}` : '',
+    business.mpesa ? `M-Pesa: ${business.mpesa}` : '',
+    business.mixxByYas ? `Mixx by Yas: ${business.mixxByYas}` : '',
+    business.airtelMoney ? `Airtel Money: ${business.airtelMoney}` : '',
+    business.bankName && business.bankAccountNumber
+      ? `${business.bankName}: ${business.bankAccountNumber}`
+      : '',
+  ].filter(Boolean);
 
-    return `Habari${clientGreeting},\n\nTafadhali pokea *${docTitle}* (${doc.docNumber}) kwa ajili ya: *${
-      doc.jobTitle || 'Huduma / Kazi'
-    }*.\n\n${topItems}${moreLine}\n\n*Jumla Kuu: ${formattedTotal}*${paymentLine}\n\nAsante kwa kuendelea kufanya kazi na *${sender}*${
-      business.phone ? ` (${business.phone})` : ''
-    }.`;
-  }
-
-  const docTitle = doc.docType === 'invoice' ? 'Invoice' : 'Quotation';
-  const moreLine = moreCount > 0 ? `\n...and ${moreCount} more item(s).` : '';
   const paymentLine =
-    doc.docType === 'invoice' && (business.lipaNamba || business.mpesa || business.mixxByYas || business.airtelMoney)
-      ? `\n\n*Payment Details:* ${
-          [
-            business.lipaNamba ? `Lipa Namba: ${business.lipaNamba}` : '',
-            business.mpesa ? `M-Pesa: ${business.mpesa}` : '',
-            business.mixxByYas ? `Mixx by Yas: ${business.mixxByYas}` : '',
-            business.airtelMoney ? `Airtel Money: ${business.airtelMoney}` : '',
-          ]
-            .filter(Boolean)
-            .join(' | ')
-        }`
+    doc.docType === 'invoice' && paymentChannels.length > 0
+      ? `\n\n*${tpl.payment}:* ${paymentChannels.join(' | ')}`
       : '';
 
-  return `Hello${clientGreeting},\n\nPlease find your *${docTitle}* (${doc.docNumber}) for *${
-    doc.jobTitle || 'Requested Services'
-  }*:\n\n${topItems}${moreLine}\n\n*Grand Total: ${formattedTotal}*${paymentLine}\n\nThank you for your business,\n*${sender}*${
+  return `${tpl.hello}${clientGreeting},\n\n${tpl.intro(docTitle, doc.docNumber, doc.jobTitle)}\n\n${topItems}${moreLine}\n\n*${tpl.total}: ${formattedTotal}*${paymentLine}\n\n${tpl.closing}\n*${sender}*${
     business.phone ? ` (${business.phone})` : ''
   }`;
 }

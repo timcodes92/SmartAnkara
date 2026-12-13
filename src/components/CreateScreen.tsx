@@ -10,12 +10,15 @@ import {
   Clock,
   AlertCircle,
   Crown,
+  Sun,
+  Moon,
 } from 'lucide-react';
-import type {
-  CurrencyCode,
-  DocType,
-  OutputLanguage,
-  QuoteDocument,
+import {
+  SUPPORTED_LANGUAGES,
+  type CurrencyCode,
+  type DocType,
+  type OutputLanguage,
+  type QuoteDocument,
 } from '../types';
 import { formatMoney, calculateTotals } from '../utils/formatters';
 import { transcribeAudioRequest } from '../utils/apiClient';
@@ -29,6 +32,8 @@ interface CreateScreenProps {
   errorMessage: string | null;
   recentDocuments: QuoteDocument[];
   freeUsesRemaining: number | null;
+  isDark: boolean;
+  onSetDarkMode: (dark: boolean) => void;
   onChangeDocType: (type: DocType) => void;
   onChangeCurrency: (currency: CurrencyCode) => void;
   onChangeOutputLanguage: (lang: OutputLanguage) => void;
@@ -42,19 +47,19 @@ interface CreateScreenProps {
 
 const SAMPLE_NOTES: { label: string; docType: DocType; text: string }[] = [
   {
-    label: 'Electrical (Swahili + English)',
+    label: 'Electrical Wiring (English)',
     docType: 'quotation',
-    text: 'Mteja Juma Hassan (0714 220 330). Kazi ya wiring vyumba viwili: cable rolls 2 kila moja 65,000, double sockets 6 moja 8,500, main switch breaker 1 bei 35,000, na ufundi laki moja na nusu.',
+    text: 'Quote for Northgate Apartments (Alex Morgan, +1 555 220 3300). Two-room electrical rewiring: 2 cable rolls at 65,000 each, 6 double wall sockets at 8,500 each, 1 main breaker switch 35,000, and installation labor 150,000.',
   },
   {
-    label: 'Plumbing Repair (Kiswahili)',
+    label: 'Plumbing Repair (English)',
     docType: 'invoice',
-    text: 'Ankara ya Mama Neema. Marekebisho ya bomba jikoni na bafuni: bomba za PVC 4 moja elfu 12,000, tap ya maji 2 kila moja 25,000, gundi ya bomba 1 elfu 8,000, usafiri elfu 15,000, ufundi elfu 80,000.',
+    text: 'Invoice for Oakwood Bistro. Kitchen and bathroom pipe repair: 4 PVC pipes at 12,000 each, 2 chrome water taps at 25,000 each, 1 pipe sealant 8,000, transport fee 15,000, plumbing labor 80,000.',
   },
   {
     label: 'Web & Design (English)',
     docType: 'quotation',
-    text: 'Quote for Kilimanjaro Roasters. Brand logo refresh $180, responsive 5-page company website $450, domain and hosting setup 1 year $65.',
+    text: 'Quote for Skyline Studios. Brand logo refresh $180, responsive 5-page company website $450, domain and hosting setup 1 year $65.',
   },
 ];
 
@@ -67,6 +72,8 @@ export function CreateScreen({
   errorMessage,
   recentDocuments,
   freeUsesRemaining,
+  isDark,
+  onSetDarkMode,
   onChangeDocType,
   onChangeCurrency,
   onChangeOutputLanguage,
@@ -264,7 +271,7 @@ export function CreateScreen({
             <p className="text-xs sm:text-sm text-slate-300">
               {freeUsesRemaining > 0
                 ? `${freeUsesRemaining} of 2 free documents left · Unlock unlimited access for TZS 10,000 / month.`
-                : 'You have used your 2 free documents · Upgrade now for unlimited quotes, invoices, PDFs & WhatsApp sharing.'}
+                : 'You have used your 2 free documents · Upgrade now for unlimited quotes, invoices & print-ready PDFs.'}
             </p>
           </div>
 
@@ -285,7 +292,7 @@ export function CreateScreen({
           Create a Professional Quote or Invoice
         </h1>
         <p className="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
-          Speak or type your job notes in Swahili, English, or both. TimQuote turns them into itemized quotations, invoices, PDFs, and WhatsApp messages.
+          Speak or type your job notes in any language. TimQuote turns them into itemized quotations, invoices, and print-ready PDFs.
         </p>
       </div>
 
@@ -294,38 +301,38 @@ export function CreateScreen({
         {/* Left Primary Column: Document Type + Glowing Voice Recorder + Job Notes */}
         <div className="lg:col-span-7 space-y-5">
           {/* Document Type Segmented Switch */}
-          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm shadow-slate-900/5">
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-pink-100 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm shadow-slate-900/5">
             <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">
               Document Type
             </label>
-            <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-pink-50/70 dark:bg-slate-800 rounded-xl">
               <button
                 type="button"
                 onClick={() => onChangeDocType('quotation')}
-                className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
+                className={`min-h-[44px] px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all leading-tight ${
                   docType === 'quotation'
                     ? 'bg-gradient-to-r from-[#0F172A] to-[#1E293B] dark:from-indigo-600 dark:to-blue-600 text-white shadow-sm'
                     : 'text-slate-700 dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
-                Quotation (Makadirio)
+                Quotation (عرض سعر · 报价单)
               </button>
               <button
                 type="button"
                 onClick={() => onChangeDocType('invoice')}
-                className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
+                className={`min-h-[44px] px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all leading-tight ${
                   docType === 'invoice'
                     ? 'bg-gradient-to-r from-[#0F172A] to-[#1E293B] dark:from-indigo-600 dark:to-blue-600 text-white shadow-sm'
                     : 'text-slate-700 dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
-                Invoice (Ankara)
+                Invoice (فاتورة · 发票)
               </button>
             </div>
           </div>
 
           {/* Glowing Voice Note Recorder Card */}
-          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm shadow-slate-900/5">
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-pink-100 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm shadow-slate-900/5">
             <div className="flex flex-col items-center text-center">
               <div className="relative inline-flex items-center justify-center my-2">
                 {!isTranscribing && (
@@ -406,7 +413,7 @@ export function CreateScreen({
                       Tap to Record Voice Note
                     </p>
                     <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                      Speak naturally in Swahili, English, or mixed Swahili-English
+                      Speak naturally in any language
                     </p>
                   </>
                 )}
@@ -442,7 +449,7 @@ export function CreateScreen({
           </div>
 
           {/* Rough Notes Input Card */}
-          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm shadow-slate-900/5">
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-pink-100 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm shadow-slate-900/5">
             <div className="flex items-center justify-between gap-2 mb-2">
               <label
                 htmlFor="job-notes-input"
@@ -469,8 +476,8 @@ export function CreateScreen({
                 onChangeNotes(e.target.value);
                 if (errorMessage) onClearError();
               }}
-              placeholder="Example: Nimefanya wiring ya vyumba 2 kwa Mama Asha (0754 112 233). Cable rolls 2 kila moja 65,000, sockets 6 moja 8,500, ufundi 150,000..."
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 px-3.5 py-3 text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-colors resize-y"
+              placeholder="Example: Kitchen and bathroom plumbing repair for Horizon Apartments (Alex Morgan). 4 PVC pipes at 12,000 each, 2 water taps at 25,000 each, labor 80,000..."
+              className="w-full rounded-xl border border-pink-100 dark:border-slate-700 bg-pink-50/35 dark:bg-slate-800/80 px-3.5 py-3 text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-colors resize-y"
             />
 
             {/* Quick Example Fillers */}
@@ -506,13 +513,13 @@ export function CreateScreen({
         {/* Right Column: Options, Generate Action & Recent Documents */}
         <div className="lg:col-span-5 space-y-5">
           {/* Output Configuration */}
-          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5 shadow-sm shadow-slate-900/5">
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-pink-100 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5 shadow-sm shadow-slate-900/5">
             {/* Currency Selector */}
             <div>
               <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
                 Currency
               </label>
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+              <div className="grid grid-cols-3 gap-1.5 p-1 bg-pink-50/70 dark:bg-slate-800 rounded-xl">
                 {(['TZS', 'KES', 'USD'] as CurrencyCode[]).map((curr) => (
                   <button
                     key={curr}
@@ -520,7 +527,7 @@ export function CreateScreen({
                     onClick={() => onChangeCurrency(curr)}
                     className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold font-mono transition-all ${
                       currency === curr
-                        ? 'bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white shadow-sm border border-slate-200/80 dark:border-slate-600'
+                        ? 'bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white shadow-sm border border-pink-100 dark:border-slate-600'
                         : 'text-slate-600 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
                     }`}
                   >
@@ -530,34 +537,63 @@ export function CreateScreen({
               </div>
             </div>
 
-            {/* Output Language Selector */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
-                Document &amp; WhatsApp Language
-              </label>
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
-                <button
-                  type="button"
-                  onClick={() => onChangeOutputLanguage('en')}
-                  className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    outputLanguage === 'en'
-                      ? 'bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white shadow-sm border border-slate-200/80 dark:border-slate-600'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
-                  }`}
+            {/* Output Language Selector (10 Major Languages) & Quick Theme Toggle */}
+            <div className="space-y-4">
+              <div>
+                <label
+                  htmlFor="output-language-select"
+                  className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2"
                 >
-                  English
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeOutputLanguage('sw')}
-                  className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    outputLanguage === 'sw'
-                      ? 'bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white shadow-sm border border-slate-200/80 dark:border-slate-600'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
-                  }`}
+                  Output Language
+                </label>
+                <select
+                  id="output-language-select"
+                  value={outputLanguage}
+                  onChange={(e) => onChangeOutputLanguage(e.target.value as OutputLanguage)}
+                  className="w-full min-h-[46px] rounded-xl border border-pink-100 dark:border-slate-700 bg-pink-50/50 dark:bg-slate-950 dark:[color-scheme:dark] px-3.5 text-sm font-semibold text-[#0F172A] dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-colors"
                 >
-                  Swahili (Kiswahili)
-                </button>
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <option
+                      key={lang.code}
+                      value={lang.code}
+                      className="bg-white text-slate-900 dark:bg-slate-950 dark:text-white"
+                    >
+                      {lang.label} ({lang.nativeLabel})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                  Background Mode
+                </span>
+                <div className="grid grid-cols-2 gap-1.5 p-1 bg-pink-50/70 dark:bg-slate-950 rounded-xl border border-pink-100/80 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => onSetDarkMode(false)}
+                    className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all ${
+                      !isDark
+                        ? 'bg-white text-[#0F172A] shadow-sm border border-pink-200/80'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <Sun className="w-3.5 h-3.5 text-pink-500" />
+                    <span>Pink White</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSetDarkMode(true)}
+                    className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all ${
+                      isDark
+                        ? 'bg-slate-800 text-white shadow-sm border border-slate-700'
+                        : 'text-slate-600 hover:text-[#0F172A]'
+                    }`}
+                  >
+                    <Moon className="w-3.5 h-3.5 text-indigo-400" />
+                    <span>Full Dark</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -589,8 +625,8 @@ export function CreateScreen({
                 <>
                   <span>
                     {docType === 'invoice'
-                      ? 'Generate Invoice (Ankara)'
-                      : 'Generate Quotation (Makadirio)'}
+                      ? 'Generate Invoice (فاتورة · 发票)'
+                      : 'Generate Quotation (عرض سعر · 报价单)'}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </>
@@ -627,7 +663,7 @@ export function CreateScreen({
           </div>
 
           {/* Recent Saved Drafts */}
-          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm shadow-slate-900/5">
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-pink-100 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm shadow-slate-900/5">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold text-[#0F172A] dark:text-white flex items-center gap-2">
                 <Clock className="w-4 h-4 text-slate-400" />

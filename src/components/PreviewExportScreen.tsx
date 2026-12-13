@@ -7,7 +7,7 @@ import {
   Check,
   Building2,
 } from 'lucide-react';
-import type { BusinessSettings, QuoteDocument } from '../types';
+import type { BusinessSettings, OutputLanguage, QuoteDocument } from '../types';
 import {
   buildWhatsAppUrl,
   calculateTotals,
@@ -35,55 +35,307 @@ export function PreviewExportScreen({
     document.discount
   );
 
-  const isSwahili = document.outputLanguage === 'sw';
+  const lang = document.outputLanguage;
+  const isRtl = lang === 'ar';
+
+  const headingByLang: Record<OutputLanguage, { invoice: string; quotation: string }> = {
+    en: { invoice: 'INVOICE', quotation: 'QUOTATION' },
+    ar: { invoice: 'فاتورة / INVOICE', quotation: 'عرض سعر / QUOTATION' },
+    zh: { invoice: '发票 / INVOICE', quotation: '报价单 / QUOTATION' },
+    fr: { invoice: 'FACTURE', quotation: 'DEVIS' },
+    es: { invoice: 'FACTURA', quotation: 'PRESUPUESTO' },
+    pt: { invoice: 'FATURA', quotation: 'ORÇAMENTO' },
+    hi: { invoice: 'चालान / INVOICE', quotation: 'कोटेशन / QUOTATION' },
+    de: { invoice: 'RECHNUNG', quotation: 'ANGEBOT' },
+    ja: { invoice: '請求書 / INVOICE', quotation: 'お見積書 / QUOTATION' },
+    sw: { invoice: 'ANKARA / INVOICE', quotation: 'MAKADIRIO / QUOTATION' },
+  };
+
   const docHeading =
     document.docType === 'invoice'
-      ? isSwahili
-        ? 'ANKARA / INVOICE'
-        : 'INVOICE'
-      : isSwahili
-      ? 'MAKADIRIO / QUOTATION'
-      : 'QUOTATION';
+      ? (headingByLang[lang] || headingByLang.en).invoice
+      : (headingByLang[lang] || headingByLang.en).quotation;
 
-  const labels = isSwahili
-    ? {
-        docNumber: 'Namba ya Hati',
-        issueDate: 'Tarehe',
-        dueOrValid: document.docType === 'invoice' ? 'Tarehe ya Mwisho' : 'Inatumika Hadi',
-        billTo: document.docType === 'invoice' ? 'Imeandaliwa Kwa' : 'Makadirio Kwa',
-        project: 'Kazi / Mradi',
-        itemDesc: 'Maelezo ya Huduma / Bidhaa',
-        qty: 'Idadi',
-        unitPrice: 'Bei Kila Moja',
-        total: 'Jumla',
-        subtotal: 'Jumla Ndogo',
-        discount: 'Punguzo',
-        tax: `Kodi / VAT (${document.taxRate}%)`,
-        grandTotal: 'JUMLA KUU',
-        paymentTitle: 'Maelezo ya Malipo',
-        notesTitle: 'Masharti na Maelezo',
-        preparedBy: 'Imeandaliwa na',
-        thankYou: 'Asante kwa kufanya kazi nasi.',
-      }
-    : {
-        docNumber: 'Document No.',
-        issueDate: 'Issue Date',
-        dueOrValid: document.docType === 'invoice' ? 'Due Date' : 'Valid Until',
-        billTo: document.docType === 'invoice' ? 'Bill To' : 'Prepared For',
-        project: 'Project / Scope',
-        itemDesc: 'Item Description',
-        qty: 'Qty',
-        unitPrice: 'Unit Price',
-        total: 'Total',
-        subtotal: 'Subtotal',
-        discount: 'Discount',
-        tax: `VAT / Tax (${document.taxRate}%)`,
-        grandTotal: 'GRAND TOTAL',
-        paymentTitle: 'Payment Details',
-        notesTitle: 'Terms & Notes',
-        preparedBy: 'Authorized Signature',
-        thankYou: 'Thank you for your business.',
-      };
+  const localizedLabels: Record<
+    OutputLanguage,
+    {
+      docNumber: string;
+      issueDate: string;
+      dueDate: string;
+      validUntil: string;
+      billTo: string;
+      preparedFor: string;
+      project: string;
+      itemDesc: string;
+      qty: string;
+      unitPrice: string;
+      total: string;
+      subtotal: string;
+      discount: string;
+      taxLabel: string;
+      grandTotal: string;
+      paymentTitle: string;
+      notesTitle: string;
+      preparedBy: string;
+      thankYou: string;
+      defaultClient: string;
+      defaultJob: string;
+    }
+  > = {
+    en: {
+      docNumber: 'Document No.',
+      issueDate: 'Issue Date',
+      dueDate: 'Due Date',
+      validUntil: 'Valid Until',
+      billTo: 'Bill To',
+      preparedFor: 'Prepared For',
+      project: 'Project / Scope',
+      itemDesc: 'Item Description',
+      qty: 'Qty',
+      unitPrice: 'Unit Price',
+      total: 'Total',
+      subtotal: 'Subtotal',
+      discount: 'Discount',
+      taxLabel: 'VAT / Tax',
+      grandTotal: 'GRAND TOTAL',
+      paymentTitle: 'Payment Details',
+      notesTitle: 'Terms & Notes',
+      preparedBy: 'Authorized Signature',
+      thankYou: 'Thank you for your business.',
+      defaultClient: 'Valued Client',
+      defaultJob: 'Services & Materials',
+    },
+    ar: {
+      docNumber: 'رقم المستند',
+      issueDate: 'تاريخ الإصدار',
+      dueDate: 'تاريخ الاستحقاق',
+      validUntil: 'صالح حتى',
+      billTo: 'فاتورة إلى',
+      preparedFor: 'أُعدت لـ',
+      project: 'المشروع / النطاق',
+      itemDesc: 'وصف البند',
+      qty: 'الكمية',
+      unitPrice: 'سعر الوحدة',
+      total: 'المجموع',
+      subtotal: 'المجموع الفرعي',
+      discount: 'الخصم',
+      taxLabel: 'الضريبة',
+      grandTotal: 'الإجمالي الكلي',
+      paymentTitle: 'تفاصيل الدفع',
+      notesTitle: 'الشروط والملاحظات',
+      preparedBy: 'التوقيع المعتمد',
+      thankYou: 'شكراً لتعاملكم معنا.',
+      defaultClient: 'عميلنا العزيز',
+      defaultJob: 'الخدمات والمواد',
+    },
+    zh: {
+      docNumber: '单据编号',
+      issueDate: '开具日期',
+      dueDate: '到期日',
+      validUntil: '有效期至',
+      billTo: '付款方',
+      preparedFor: '客户名称',
+      project: '项目内容',
+      itemDesc: '项目说明',
+      qty: '数量',
+      unitPrice: '单价',
+      total: '小计',
+      subtotal: '合计',
+      discount: '折扣',
+      taxLabel: '税费',
+      grandTotal: '总计金额',
+      paymentTitle: '付款信息',
+      notesTitle: '条款与备注',
+      preparedBy: '授权签章',
+      thankYou: '感谢您的惠顾。',
+      defaultClient: '尊敬的客户',
+      defaultJob: '服务与材料',
+    },
+    fr: {
+      docNumber: 'N° de document',
+      issueDate: "Date d'émission",
+      dueDate: "Date d'échéance",
+      validUntil: "Valable jusqu'au",
+      billTo: 'Facturer à',
+      preparedFor: 'Préparé pour',
+      project: 'Projet / Objet',
+      itemDesc: 'Description',
+      qty: 'Qté',
+      unitPrice: 'Prix unitaire',
+      total: 'Total',
+      subtotal: 'Sous-total',
+      discount: 'Remise',
+      taxLabel: 'TVA',
+      grandTotal: 'TOTAL TTC',
+      paymentTitle: 'Coordonnées de paiement',
+      notesTitle: 'Conditions & Notes',
+      preparedBy: 'Signature autorisée',
+      thankYou: 'Merci pour votre confiance.',
+      defaultClient: 'Client',
+      defaultJob: 'Prestations & Fournitures',
+    },
+    es: {
+      docNumber: 'N.º de documento',
+      issueDate: 'Fecha de emisión',
+      dueDate: 'Fecha de vencimiento',
+      validUntil: 'Válido hasta',
+      billTo: 'Facturar a',
+      preparedFor: 'Preparado para',
+      project: 'Proyecto / Alcance',
+      itemDesc: 'Descripción',
+      qty: 'Cant.',
+      unitPrice: 'Precio unitario',
+      total: 'Total',
+      subtotal: 'Subtotal',
+      discount: 'Descuento',
+      taxLabel: 'IVA / Impuesto',
+      grandTotal: 'TOTAL GENERAL',
+      paymentTitle: 'Detalles de pago',
+      notesTitle: 'Términos y notas',
+      preparedBy: 'Firma autorizada',
+      thankYou: 'Gracias por su preferencia.',
+      defaultClient: 'Estimado cliente',
+      defaultJob: 'Servicios y materiales',
+    },
+    pt: {
+      docNumber: 'N.º do documento',
+      issueDate: 'Data de emissão',
+      dueDate: 'Data de vencimento',
+      validUntil: 'Válido até',
+      billTo: 'Faturar para',
+      preparedFor: 'Preparado para',
+      project: 'Projeto / Escopo',
+      itemDesc: 'Descrição',
+      qty: 'Qtd.',
+      unitPrice: 'Preço unitário',
+      total: 'Total',
+      subtotal: 'Subtotal',
+      discount: 'Desconto',
+      taxLabel: 'Imposto / IVA',
+      grandTotal: 'TOTAL GERAL',
+      paymentTitle: 'Dados de pagamento',
+      notesTitle: 'Termos e notas',
+      preparedBy: 'Assinatura autorizada',
+      thankYou: 'Obrigado pela preferência.',
+      defaultClient: 'Prezado cliente',
+      defaultJob: 'Serviços e materiais',
+    },
+    hi: {
+      docNumber: 'दस्तावेज़ संख्या',
+      issueDate: 'जारी करने की तिथि',
+      dueDate: 'देय तिथि',
+      validUntil: 'मान्य तिथि',
+      billTo: 'बिल प्राप्तकर्ता',
+      preparedFor: 'ग्राहक नाम',
+      project: 'कार्य / विवरण',
+      itemDesc: 'विवरण',
+      qty: 'मात्रा',
+      unitPrice: 'इकाई मूल्य',
+      total: 'राशि',
+      subtotal: 'उप-योग',
+      discount: 'छूट',
+      taxLabel: 'कर / GST',
+      grandTotal: 'कुल योग',
+      paymentTitle: 'भुगतान विवरण',
+      notesTitle: 'नियम एवं शर्तें',
+      preparedBy: 'अधिकृत हस्ताक्षर',
+      thankYou: 'आपके व्यवसाय के लिए धन्यवाद।',
+      defaultClient: 'सम्मानित ग्राहक',
+      defaultJob: 'सेवाएं और सामग्री',
+    },
+    de: {
+      docNumber: 'Belegnummer',
+      issueDate: 'Ausstellungsdatum',
+      dueDate: 'Fälligkeitsdatum',
+      validUntil: 'Gültig bis',
+      billTo: 'Rechnung an',
+      preparedFor: 'Angebot für',
+      project: 'Projekt / Leistung',
+      itemDesc: 'Beschreibung',
+      qty: 'Menge',
+      unitPrice: 'Einzelpreis',
+      total: 'Gesamt',
+      subtotal: 'Zwischensumme',
+      discount: 'Rabatt',
+      taxLabel: 'MwSt.',
+      grandTotal: 'GESAMTBETRAG',
+      paymentTitle: 'Zahlungsinformationen',
+      notesTitle: 'Hinweise & Bedingungen',
+      preparedBy: 'Unterschrift',
+      thankYou: 'Vielen Dank für Ihren Auftrag.',
+      defaultClient: 'Geschätzter Kunde',
+      defaultJob: 'Leistungen & Material',
+    },
+    ja: {
+      docNumber: '書類番号',
+      issueDate: '発行日',
+      dueDate: 'お支払期限',
+      validUntil: '有効期限',
+      billTo: '御中',
+      preparedFor: '御中',
+      project: '件名',
+      itemDesc: '品目・内容',
+      qty: '数量',
+      unitPrice: '単価',
+      total: '金額',
+      subtotal: '小計',
+      discount: '割引',
+      taxLabel: '消費税',
+      grandTotal: '合計金額',
+      paymentTitle: 'お支払い先',
+      notesTitle: '備考・条件',
+      preparedBy: '担当者',
+      thankYou: '毎度ありがとうございます。',
+      defaultClient: 'お客様',
+      defaultJob: 'サービス・資材一式',
+    },
+    sw: {
+      docNumber: 'Namba ya Hati',
+      issueDate: 'Tarehe',
+      dueDate: 'Tarehe ya Mwisho',
+      validUntil: 'Inatumika Hadi',
+      billTo: 'Imeandaliwa Kwa',
+      preparedFor: 'Makadirio Kwa',
+      project: 'Kazi / Mradi',
+      itemDesc: 'Maelezo ya Huduma / Bidhaa',
+      qty: 'Idadi',
+      unitPrice: 'Bei Kila Moja',
+      total: 'Jumla',
+      subtotal: 'Jumla Ndogo',
+      discount: 'Punguzo',
+      taxLabel: 'Kodi / VAT',
+      grandTotal: 'JUMLA KUU',
+      paymentTitle: 'Maelezo ya Malipo',
+      notesTitle: 'Masharti na Maelezo',
+      preparedBy: 'Imeandaliwa na',
+      thankYou: 'Asante kwa kufanya kazi nasi.',
+      defaultClient: 'Mteja Mheshimiwa',
+      defaultJob: 'Huduma na Vifaa',
+    },
+  };
+
+  const t = localizedLabels[lang] || localizedLabels.en;
+  const labels = {
+    docNumber: t.docNumber,
+    issueDate: t.issueDate,
+    dueOrValid: document.docType === 'invoice' ? t.dueDate : t.validUntil,
+    billTo: document.docType === 'invoice' ? t.billTo : t.preparedFor,
+    project: t.project,
+    itemDesc: t.itemDesc,
+    qty: t.qty,
+    unitPrice: t.unitPrice,
+    total: t.total,
+    subtotal: t.subtotal,
+    discount: t.discount,
+    tax: `${t.taxLabel} (${document.taxRate}%)`,
+    grandTotal: t.grandTotal,
+    paymentTitle: t.paymentTitle,
+    notesTitle: t.notesTitle,
+    preparedBy: t.preparedBy,
+    thankYou: t.thankYou,
+    defaultClient: t.defaultClient,
+    defaultJob: t.defaultJob,
+  };
 
   const hasPaymentMethods = Boolean(
     business.lipaNamba ||
@@ -175,7 +427,10 @@ export function PreviewExportScreen({
       </div>
 
       {/* Printable A4 Business Document Sheet (Always crisp white paper + dark navy ink for print fidelity) */}
-      <div className="print-only-container bg-white text-slate-900 border border-slate-200/80 dark:border-slate-700 rounded-2xl shadow-lg shadow-slate-900/10 overflow-hidden">
+      <div
+        dir={isRtl ? 'rtl' : 'ltr'}
+        className="print-only-container bg-white text-slate-900 border border-slate-200/80 dark:border-slate-700 rounded-2xl shadow-lg shadow-slate-900/10 overflow-hidden"
+      >
         {/* Top Navy & Indigo Accent Strip */}
         <div className="h-2.5 bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#312E81]" />
 
@@ -246,7 +501,7 @@ export function PreviewExportScreen({
             <div>
               <p className="text-xs font-semibold text-slate-400 mb-1">{labels.billTo}</p>
               <p className="text-base font-bold text-slate-900">
-                {document.clientName || (isSwahili ? 'Mteja Mheshimiwa' : 'Valued Client')}
+                {document.clientName || labels.defaultClient}
               </p>
               {document.clientPhone && (
                 <p className="text-sm text-slate-600 font-mono mt-0.5">{document.clientPhone}</p>
@@ -255,7 +510,7 @@ export function PreviewExportScreen({
             <div>
               <p className="text-xs font-semibold text-slate-400 mb-1">{labels.project}</p>
               <p className="text-sm sm:text-base font-semibold text-[#0F172A]">
-                {document.jobTitle || (isSwahili ? 'Huduma na Vifaa' : 'Services & Materials')}
+                {document.jobTitle || labels.defaultJob}
               </p>
             </div>
           </div>
@@ -316,7 +571,7 @@ export function PreviewExportScreen({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs sm:text-sm">
                     {business.lipaNamba && (
                       <div>
-                        <span className="text-slate-500">Lipa Namba: </span>
+                        <span className="text-slate-500">Paybill / Till: </span>
                         <span className="font-mono font-semibold text-slate-900">
                           {business.lipaNamba}
                         </span>

@@ -2,7 +2,35 @@ export type DocType = 'quotation' | 'invoice';
 
 export type CurrencyCode = 'TZS' | 'USD' | 'KES';
 
-export type OutputLanguage = 'en' | 'sw';
+export type OutputLanguage =
+  | 'en'
+  | 'ar'
+  | 'zh'
+  | 'fr'
+  | 'es'
+  | 'pt'
+  | 'hi'
+  | 'de'
+  | 'ja'
+  | 'sw';
+
+export const SUPPORTED_LANGUAGES: {
+  code: OutputLanguage;
+  label: string;
+  nativeLabel: string;
+  promptName: string;
+}[] = [
+  { code: 'en', label: 'English', nativeLabel: 'English', promptName: 'English' },
+  { code: 'ar', label: 'Arabic', nativeLabel: 'العربية', promptName: 'Arabic (العربية)' },
+  { code: 'zh', label: 'Chinese', nativeLabel: '中文', promptName: 'Chinese (Simplified Chinese / 中文)' },
+  { code: 'fr', label: 'French', nativeLabel: 'Français', promptName: 'French (Français)' },
+  { code: 'es', label: 'Spanish', nativeLabel: 'Español', promptName: 'Spanish (Español)' },
+  { code: 'pt', label: 'Portuguese', nativeLabel: 'Português', promptName: 'Portuguese (Português)' },
+  { code: 'hi', label: 'Hindi', nativeLabel: 'हिन्दी', promptName: 'Hindi (हिन्दी)' },
+  { code: 'de', label: 'German', nativeLabel: 'Deutsch', promptName: 'German (Deutsch)' },
+  { code: 'ja', label: 'Japanese', nativeLabel: '日本語', promptName: 'Japanese (日本語)' },
+  { code: 'sw', label: 'Swahili', nativeLabel: 'Kiswahili', promptName: 'Swahili (Kiswahili)' },
+];
 
 export type ActiveScreen = 'create' | 'edit' | 'preview' | 'settings';
 

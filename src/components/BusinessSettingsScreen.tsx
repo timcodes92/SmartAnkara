@@ -1,6 +1,11 @@
 import { useRef, useState } from 'react';
 import { Upload, Trash2, Check, Building2, CreditCard } from 'lucide-react';
-import type { BusinessSettings, CurrencyCode, OutputLanguage } from '../types';
+import {
+  SUPPORTED_LANGUAGES,
+  type BusinessSettings,
+  type CurrencyCode,
+  type OutputLanguage,
+} from '../types';
 import { resizeLogoToDataUrl } from '../utils/formatters';
 
 interface BusinessSettingsScreenProps {
@@ -134,7 +139,7 @@ export function BusinessSettingsScreen({
                 type="text"
                 value={form.businessName}
                 onChange={(e) => update('businessName', e.target.value)}
-                placeholder="e.g. Juma Electrical & AC Services"
+                placeholder="e.g. Apex Electrical & AC Services"
                 className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
               />
             </div>
@@ -151,7 +156,7 @@ export function BusinessSettingsScreen({
                 type="tel"
                 value={form.phone}
                 onChange={(e) => update('phone', e.target.value)}
-                placeholder="e.g. +255 712 345 678"
+                placeholder="e.g. +1 555 234 5678"
                 className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
               />
             </div>
@@ -168,7 +173,7 @@ export function BusinessSettingsScreen({
                 type="text"
                 value={form.emailOrLocation}
                 onChange={(e) => update('emailOrLocation', e.target.value)}
-                placeholder="e.g. Kariakoo, Dar es Salaam · info@jumaservices.co.tz"
+                placeholder="e.g. Suite 4B, Central Plaza · info@apextech.com"
                 className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
               />
             </div>
@@ -197,8 +202,11 @@ export function BusinessSettingsScreen({
                   onChange={(e) => update('defaultLanguage', e.target.value as OutputLanguage)}
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
                 >
-                  <option value="en">English</option>
-                  <option value="sw">Swahili</option>
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <option key={lang.code} value={lang.code}>
+                      {lang.label} ({lang.nativeLabel})
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -221,14 +229,14 @@ export function BusinessSettingsScreen({
                   htmlFor="pay-lipa"
                   className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
                 >
-                  Lipa Namba
+                  Paybill / Till Number
                 </label>
                 <input
                   id="pay-lipa"
                   type="text"
                   value={form.lipaNamba}
                   onChange={(e) => update('lipaNamba', e.target.value)}
-                  placeholder="e.g. 5432109 (Juma Services)"
+                  placeholder="e.g. 5432109 (Apex Services)"
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
                 />
               </div>
@@ -245,7 +253,7 @@ export function BusinessSettingsScreen({
                   type="text"
                   value={form.mpesa}
                   onChange={(e) => update('mpesa', e.target.value)}
-                  placeholder="e.g. 0754 112 233 (Juma)"
+                  placeholder="e.g. 0700 112 233 (Alex)"
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
                 />
               </div>
@@ -262,7 +270,7 @@ export function BusinessSettingsScreen({
                   type="text"
                   value={form.mixxByYas}
                   onChange={(e) => update('mixxByYas', e.target.value)}
-                  placeholder="e.g. 0714 556 677"
+                  placeholder="e.g. 0700 556 677"
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
                 />
               </div>
@@ -279,7 +287,7 @@ export function BusinessSettingsScreen({
                   type="text"
                   value={form.airtelMoney}
                   onChange={(e) => update('airtelMoney', e.target.value)}
-                  placeholder="e.g. 0784 889 900"
+                  placeholder="e.g. 0700 889 900"
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
                 />
               </div>
@@ -294,7 +302,7 @@ export function BusinessSettingsScreen({
                   type="text"
                   value={form.bankName}
                   onChange={(e) => update('bankName', e.target.value)}
-                  placeholder="Bank Name (e.g. CRDB / NMB)"
+                  placeholder="Bank Name (e.g. Global Trust Bank)"
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
                 />
                 <input
