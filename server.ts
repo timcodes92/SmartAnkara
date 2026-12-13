@@ -156,16 +156,32 @@ async function startServer() {
       const {
         notes,
         docType = "quotation",
-        currency = "TZS",
+        currency: rawCurrency = "TZS",
         outputLanguage = "en",
         businessName = "",
       } = req.body as {
         notes?: string;
         docType?: "quotation" | "invoice";
-        currency?: "TZS" | "USD" | "KES";
+        currency?: string;
         outputLanguage?: string;
         businessName?: string;
       };
+
+      const allowedCurrencies = new Set([
+        "TZS",
+        "KES",
+        "USD",
+        "EUR",
+        "GBP",
+        "SAR",
+        "AED",
+        "CNY",
+        "JPY",
+        "INR",
+        "BRL",
+      ]);
+      const normalizedCurrency = String(rawCurrency || "TZS").toUpperCase();
+      const currency = allowedCurrencies.has(normalizedCurrency) ? normalizedCurrency : "TZS";
 
       if (!notes || typeof notes !== "string" || notes.trim().length < 2) {
         return res.status(400).json({

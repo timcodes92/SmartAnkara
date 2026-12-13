@@ -9,19 +9,28 @@ import type {
 
 export function formatMoney(amount: number, currency: CurrencyCode): string {
   const safeAmount = Number.isFinite(amount) ? amount : 0;
-  if (currency === 'USD') {
+  if (currency === 'TZS' || currency === 'KES') {
+    const formatted = new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(Math.round(safeAmount));
+    return `${currency} ${formatted}`;
+  }
+  const decimals = currency === 'JPY' ? 0 : 2;
+  try {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(safeAmount);
+      currency,
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(currency === 'JPY' ? Math.round(safeAmount) : safeAmount);
+  } catch {
+    const formatted = new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(currency === 'JPY' ? Math.round(safeAmount) : safeAmount);
+    return `${currency} ${formatted}`;
   }
-  const formatted = new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(Math.round(safeAmount));
-  return `${currency} ${formatted}`;
 }
 
 export function calculateTotals(

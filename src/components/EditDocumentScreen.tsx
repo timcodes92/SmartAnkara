@@ -10,6 +10,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import {
+  SUPPORTED_CURRENCIES,
   SUPPORTED_LANGUAGES,
   type BusinessSettings,
   type CurrencyCode,
@@ -157,17 +158,19 @@ export function EditDocumentScreen({
                 value={document.currency}
                 onChange={(e) => updateField('currency', e.target.value as CurrencyCode)}
                 aria-label="Currency"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-2.5 text-sm font-mono font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 dark:[color-scheme:dark] px-2.5 text-sm font-mono font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
               >
-                <option value="TZS">TZS</option>
-                <option value="KES">KES</option>
-                <option value="USD">USD</option>
+                {SUPPORTED_CURRENCIES.map((curr) => (
+                  <option key={curr.code} value={curr.code}>
+                    {curr.code} ({curr.symbol})
+                  </option>
+                ))}
               </select>
               <select
                 value={document.outputLanguage}
                 onChange={(e) => updateField('outputLanguage', e.target.value as OutputLanguage)}
                 aria-label="Language"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-2.5 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 dark:[color-scheme:dark] px-2.5 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
               >
                 {SUPPORTED_LANGUAGES.map((lang) => (
                   <option key={lang.code} value={lang.code}>

@@ -14,6 +14,7 @@ import {
   Moon,
 } from 'lucide-react';
 import {
+  SUPPORTED_CURRENCIES,
   SUPPORTED_LANGUAGES,
   type CurrencyCode,
   type DocType,
@@ -514,27 +515,30 @@ export function CreateScreen({
         <div className="lg:col-span-5 space-y-5">
           {/* Output Configuration */}
           <div className="bg-white/95 dark:bg-slate-900/95 border border-pink-100 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5 shadow-sm shadow-slate-900/5">
-            {/* Currency Selector */}
+            {/* Currency Selector (11 Currencies covering all 10 major languages) */}
             <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+              <label
+                htmlFor="currency-select"
+                className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2"
+              >
                 Currency
               </label>
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-pink-50/70 dark:bg-slate-800 rounded-xl">
-                {(['TZS', 'KES', 'USD'] as CurrencyCode[]).map((curr) => (
-                  <button
-                    key={curr}
-                    type="button"
-                    onClick={() => onChangeCurrency(curr)}
-                    className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold font-mono transition-all ${
-                      currency === curr
-                        ? 'bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white shadow-sm border border-pink-100 dark:border-slate-600'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
-                    }`}
+              <select
+                id="currency-select"
+                value={currency}
+                onChange={(e) => onChangeCurrency(e.target.value as CurrencyCode)}
+                className="w-full min-h-[46px] rounded-xl border border-pink-100 dark:border-slate-700 bg-pink-50/50 dark:bg-slate-950 dark:[color-scheme:dark] px-3.5 text-sm font-semibold text-[#0F172A] dark:text-white focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-colors"
+              >
+                {SUPPORTED_CURRENCIES.map((curr) => (
+                  <option
+                    key={curr.code}
+                    value={curr.code}
+                    className="bg-white text-slate-900 dark:bg-slate-950 dark:text-white"
                   >
-                    {curr}
-                  </button>
+                    {curr.code} — {curr.name} ({curr.symbol})
+                  </option>
                 ))}
-              </div>
+              </select>
             </div>
 
             {/* Output Language Selector (10 Major Languages) & Quick Theme Toggle */}

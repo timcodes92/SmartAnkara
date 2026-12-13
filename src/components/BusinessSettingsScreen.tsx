@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Upload, Trash2, Check, Building2, CreditCard } from 'lucide-react';
 import {
+  SUPPORTED_CURRENCIES,
   SUPPORTED_LANGUAGES,
   type BusinessSettings,
   type CurrencyCode,
@@ -186,11 +187,13 @@ export function BusinessSettingsScreen({
                 <select
                   value={form.defaultCurrency}
                   onChange={(e) => update('defaultCurrency', e.target.value as CurrencyCode)}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm font-mono font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 dark:[color-scheme:dark] px-3 text-sm font-mono font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
                 >
-                  <option value="TZS">TZS</option>
-                  <option value="KES">KES</option>
-                  <option value="USD">USD</option>
+                  {SUPPORTED_CURRENCIES.map((curr) => (
+                    <option key={curr.code} value={curr.code}>
+                      {curr.code} — {curr.name}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
@@ -200,7 +203,7 @@ export function BusinessSettingsScreen({
                 <select
                   value={form.defaultLanguage}
                   onChange={(e) => update('defaultLanguage', e.target.value as OutputLanguage)}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 dark:[color-scheme:dark] px-3 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
                 >
                   {SUPPORTED_LANGUAGES.map((lang) => (
                     <option key={lang.code} value={lang.code}>
