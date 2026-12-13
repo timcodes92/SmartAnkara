@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   FileEdit,
   Mic,
@@ -9,6 +10,7 @@ import {
   Crown,
   Sun,
   Moon,
+  MoreVertical,
 } from 'lucide-react';
 import type { ActiveScreen } from '../types';
 import type { ProLicense } from '../utils/licensing';
@@ -38,6 +40,37 @@ export function TopNav({
   onNavigate,
   onStartNew,
 }: TopNavProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function handlePointerDown(event: MouseEvent | TouchEvent) {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(event.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
+
   const navItems: { id: ActiveScreen; label: string; mobileLabel: string; disabled?: boolean }[] = [
     { id: 'create', label: 'Create', mobileLabel: 'Create' },
     { id: 'edit', label: 'Edit Items', mobileLabel: 'Edit', disabled: !hasDocument },
@@ -88,7 +121,7 @@ export function TopNav({
             })}
           </nav>
 
-          {/* Zone 3: Theme Toggle + Pro Status/Upgrade + Install App + New Quote */}
+          {/* Zone 3: Theme Toggle + 3-Dots Action Menu (Mobile & PC, all screens) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
@@ -100,45 +133,89 @@ export function TopNav({
               {isDark ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4" />}
             </button>
 
-            {proLicense ? (
-              <span
-                title={`Pro Member: ${proLicense.customerName} (Valid until ${proLicense.expiryDate})`}
-                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 whitespace-nowrap truncate max-w-[180px] px-1.5"
-              >
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="truncate">Pro Member: {proLicense.customerName}</span>
-              </span>
-            ) : (
+            <div className="relative" ref={menuContainerRef}>
               <button
                 type="button"
-                onClick={onOpenUpgrade}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[38px] sm:min-h-[40px] rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 text-slate-950 font-bold text-[11px] sm:text-xs hover:brightness-105 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 shadow-md shadow-amber-500/25"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-label="Open menu"
+                title="Menu"
+                className={`w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-xl border transition-colors shrink-0 ${
+                  menuOpen
+                    ? 'border-indigo-400/60 bg-white/20 text-white'
+                    : 'border-white/15 bg-white/10 hover:bg-white/20 text-slate-100'
+                }`}
               >
-                <Crown className="w-3.5 h-3.5 shrink-0 fill-slate-950/20" />
-                <span className="sm:hidden">Pro</span>
-                <span className="hidden sm:inline">Upgrade to Pro</span>
+                <MoreVertical className="w-5 h-5" />
               </button>
-            )}
 
-            {showInstallButton && (
-              <button
-                type="button"
-                onClick={onInstallClick}
-                className="inline-flex items-center gap-1 px-2 sm:px-3 py-2 min-h-[38px] sm:min-h-[40px] rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 active:scale-[0.98] text-white text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap shrink-0"
-              >
-                <Download className="w-3.5 h-3.5 shrink-0" />
-                <span>Install App</span>
-              </button>
-            )}
+              {menuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Actions menu"
+                  className="absolute right-0 mt-2 w-60 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/90 shadow-2xl shadow-slate-950/25 p-2 space-y-1.5 z-50"
+                >
+                  {proLicense ? (
+                    <div
+                      title={`Valid until ${proLicense.expiryDate}`}
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold truncate">
+                          Pro Member: {proLicense.customerName}
+                        </p>
+                        <p className="text-[11px] opacity-80 truncate">
+                          Valid until {proLicense.expiryDate}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onOpenUpgrade();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 min-h-[42px] rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 text-slate-950 font-bold text-xs sm:text-sm hover:brightness-105 active:scale-[0.99] transition-all shadow-sm shadow-amber-500/20 text-left"
+                    >
+                      <Crown className="w-4 h-4 shrink-0 fill-slate-950/15" />
+                      <span>Upgrade to Pro</span>
+                    </button>
+                  )}
 
-            <button
-              type="button"
-              onClick={onStartNew}
-              className="inline-flex items-center gap-1 px-2 sm:px-3.5 py-2 min-h-[38px] sm:min-h-[40px] rounded-xl bg-white text-[#0F172A] hover:bg-slate-100 active:scale-[0.98] text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap shrink-0 shadow-sm"
-            >
-              <Plus className="w-3.5 h-3.5 shrink-0" />
-              <span>New Quote</span>
-            </button>
+                  {showInstallButton && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onInstallClick();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 min-h-[42px] rounded-xl text-slate-700 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-xs sm:text-sm transition-colors text-left"
+                    >
+                      <Download className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                      <span>Install App</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onStartNew();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 min-h-[42px] rounded-xl text-slate-700 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-xs sm:text-sm transition-colors text-left"
+                  >
+                    <Plus className="w-4 h-4 text-slate-900 dark:text-white shrink-0" />
+                    <span>New Quote</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
