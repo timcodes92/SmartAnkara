@@ -579,7 +579,7 @@ export function CreateScreen({
                     }`}
                   >
                     <Sun className="w-3.5 h-3.5 text-pink-500" />
-                    <span>Pink White</span>
+                    <span>White</span>
                   </button>
                   <button
                     type="button"
@@ -591,7 +591,7 @@ export function CreateScreen({
                     }`}
                   >
                     <Moon className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>Full Dark</span>
+                    <span>Dark</span>
                   </button>
                 </div>
               </div>
