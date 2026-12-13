@@ -15,6 +15,50 @@
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }
+
+  html[data-app-lang="ar"] body,
+  html[data-app-lang="ar"] h1,
+  html[data-app-lang="ar"] h2,
+  html[data-app-lang="ar"] h3,
+  html[data-app-lang="ar"] h4,
+  html[data-app-lang="ar"] .font-display,
+  [data-doc-lang="ar"],
+  [data-doc-lang="ar"] .font-display {
+    font-family: "Noto Sans Arabic", var(--font-sans);
+  }
+
+  html[data-app-lang="zh"] body,
+  html[data-app-lang="zh"] h1,
+  html[data-app-lang="zh"] h2,
+  html[data-app-lang="zh"] h3,
+  html[data-app-lang="zh"] h4,
+  html[data-app-lang="zh"] .font-display,
+  [data-doc-lang="zh"],
+  [data-doc-lang="zh"] .font-display {
+    font-family: "Noto Sans SC", var(--font-sans);
+  }
+
+  html[data-app-lang="ja"] body,
+  html[data-app-lang="ja"] h1,
+  html[data-app-lang="ja"] h2,
+  html[data-app-lang="ja"] h3,
+  html[data-app-lang="ja"] h4,
+  html[data-app-lang="ja"] .font-display,
+  [data-doc-lang="ja"],
+  [data-doc-lang="ja"] .font-display {
+    font-family: "Noto Sans JP", var(--font-sans);
+  }
+
+  html[data-app-lang="hi"] body,
+  html[data-app-lang="hi"] h1,
+  html[data-app-lang="hi"] h2,
+  html[data-app-lang="hi"] h3,
+  html[data-app-lang="hi"] h4,
+  html[data-app-lang="hi"] .font-display,
+  [data-doc-lang="hi"],
+  [data-doc-lang="hi"] .font-display {
+    font-family: "Noto Sans Devanagari", var(--font-sans);
+  }
 }
 
 .tabular-nums {

@@ -23,6 +23,7 @@ import {
 } from '../types';
 import { formatMoney, calculateTotals } from '../utils/formatters';
 import { transcribeAudioRequest } from '../utils/apiClient';
+import { getTranslations } from '../i18n/translations';
 
 interface CreateScreenProps {
   docType: DocType;
@@ -85,6 +86,7 @@ export function CreateScreen({
   onClearError,
   onOpenUpgrade,
 }: CreateScreenProps) {
+  const t = getTranslations(outputLanguage);
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -266,13 +268,13 @@ export function CreateScreen({
             <div className="flex items-center gap-2">
               <Crown className="w-4 h-4 text-amber-400 shrink-0" />
               <span className="font-display font-bold text-sm sm:text-base text-white">
-                TimQuote Pro · Unlimited Quotes &amp; Invoices
+                {t.create.proBannerTitle}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-300">
               {freeUsesRemaining > 0
-                ? `${freeUsesRemaining} of 2 free documents left · Unlock unlimited access for TZS 10,000 / month.`
-                : 'You have used your 2 free documents · Upgrade now for unlimited quotes, invoices & print-ready PDFs.'}
+                ? t.create.proBannerLeft(freeUsesRemaining)
+                : t.create.proBannerLimit}
             </p>
           </div>
 
@@ -282,7 +284,7 @@ export function CreateScreen({
             className="min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 text-slate-950 font-bold text-xs sm:text-sm hover:brightness-105 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 shadow-md shadow-amber-500/25"
           >
             <Crown className="w-4 h-4 shrink-0" />
-            <span>Upgrade to Pro</span>
+            <span>{t.nav.upgradeToPro}</span>
           </button>
         </div>
       )}
@@ -290,10 +292,10 @@ export function CreateScreen({
       {/* Page Title & Quick Context */}
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white text-balance">
-          Create a Professional Quote or Invoice
+          {t.create.heroTitle}
         </h1>
         <p className="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
-          Speak or type your job notes in any language. TimQuote turns them into itemized quotations, invoices, and print-ready PDFs.
+          {t.create.heroSubtitle}
         </p>
       </div>
 
@@ -304,7 +306,7 @@ export function CreateScreen({
           {/* Document Type Segmented Switch */}
           <div className="bg-white/95 dark:bg-slate-900/95 border border-pink-100 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm shadow-slate-900/5">
             <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">
-              Document Type
+              {t.create.docType}
             </label>
             <div className="grid grid-cols-2 gap-1.5 p-1 bg-pink-50/70 dark:bg-slate-800 rounded-xl">
               <button
@@ -316,7 +318,7 @@ export function CreateScreen({
                     : 'text-slate-700 dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
-                Quotation (عرض سعر · 报价单)
+                {t.create.quotationBtn}
               </button>
               <button
                 type="button"
@@ -327,7 +329,7 @@ export function CreateScreen({
                     : 'text-slate-700 dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
-                Invoice (فاتورة · 发票)
+                {t.create.invoiceBtn}
               </button>
             </div>
           </div>
@@ -383,7 +385,7 @@ export function CreateScreen({
               <div className="mt-4">
                 {isTranscribing ? (
                   <p className="text-sm font-semibold text-[#0F172A] dark:text-white">
-                    Transcribing your voice note...
+                    {t.create.transcribing}
                   </p>
                 ) : isRecording ? (
                   <div className="space-y-2">
@@ -405,16 +407,16 @@ export function CreateScreen({
                       </div>
                     </div>
                     <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                      Listening... Tap the red button to stop
+                      {t.create.listeningStop}
                     </p>
                   </div>
                 ) : (
                   <>
                     <p className="text-base font-semibold text-[#0F172A] dark:text-white">
-                      Tap to Record Voice Note
+                      {t.create.tapToRecord}
                     </p>
                     <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                      Speak naturally in any language
+                      {t.create.speakAnyLanguage}
                     </p>
                   </>
                 )}
@@ -436,7 +438,7 @@ export function CreateScreen({
                   className="inline-flex items-center gap-2 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
                 >
                   <Upload className="w-4 h-4" />
-                  <span>Upload recorded audio file</span>
+                  <span>{t.create.uploadAudio}</span>
                 </button>
               </div>
 
@@ -456,7 +458,7 @@ export function CreateScreen({
                 htmlFor="job-notes-input"
                 className="text-sm font-semibold text-[#0F172A] dark:text-white"
               >
-                Rough Job Notes
+                {t.create.roughJobNotes}
               </label>
               {notes.trim() && (
                 <button
@@ -464,7 +466,7 @@ export function CreateScreen({
                   onClick={() => onChangeNotes('')}
                   className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 px-2 py-1 rounded transition-colors"
                 >
-                  Clear text
+                  {t.create.clearText}
                 </button>
               )}
             </div>
@@ -477,14 +479,14 @@ export function CreateScreen({
                 onChangeNotes(e.target.value);
                 if (errorMessage) onClearError();
               }}
-              placeholder="Example: Kitchen and bathroom plumbing repair for Horizon Apartments (Alex Morgan). 4 PVC pipes at 12,000 each, 2 water taps at 25,000 each, labor 80,000..."
+              placeholder={t.create.notesPlaceholder}
               className="w-full rounded-xl border border-pink-100 dark:border-slate-700 bg-pink-50/35 dark:bg-slate-800/80 px-3.5 py-3 text-sm sm:text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition-colors resize-y"
             />
 
             {/* Quick Example Fillers */}
             <div className="mt-3">
               <span className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
-                Try a sample job note:
+                {t.create.trySample}
               </span>
               <div className="flex flex-wrap gap-2">
                 {SAMPLE_NOTES.map((sample) => (
@@ -521,7 +523,7 @@ export function CreateScreen({
                 htmlFor="currency-select"
                 className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2"
               >
-                Currency
+                {t.create.currency}
               </label>
               <select
                 id="currency-select"
@@ -548,7 +550,7 @@ export function CreateScreen({
                   htmlFor="output-language-select"
                   className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2"
                 >
-                  Output Language
+                  {t.create.outputLanguage}
                 </label>
                 <select
                   id="output-language-select"
@@ -570,7 +572,7 @@ export function CreateScreen({
 
               <div>
                 <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
-                  Background Mode
+                  {t.create.backgroundMode}
                 </span>
                 <div className="grid grid-cols-2 gap-1.5 p-1 bg-pink-50/70 dark:bg-slate-950 rounded-xl border border-pink-100/80 dark:border-slate-800">
                   <button
@@ -583,7 +585,7 @@ export function CreateScreen({
                     }`}
                   >
                     <Sun className="w-3.5 h-3.5 text-pink-500" />
-                    <span>White</span>
+                    <span>{t.create.whiteMode}</span>
                   </button>
                   <button
                     type="button"
@@ -595,7 +597,7 @@ export function CreateScreen({
                     }`}
                   >
                     <Moon className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>Dark</span>
+                    <span>{t.create.darkMode}</span>
                   </button>
                 </div>
               </div>
@@ -623,14 +625,14 @@ export function CreateScreen({
               {isGenerating ? (
                 <>
                   <Loader2 className="w-5 h-5 animate-spin text-amber-300" />
-                  <span className="animate-pulse">Inaandaa makadirio yako...</span>
+                  <span className="animate-pulse">{t.create.generatingStatus}</span>
                 </>
               ) : (
                 <>
                   <span>
                     {docType === 'invoice'
-                      ? 'Generate Invoice (فاتورة · 发票)'
-                      : 'Generate Quotation (عرض سعر · 报价单)'}
+                      ? t.create.generateInvoice
+                      : t.create.generateQuotation}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </>
@@ -644,7 +646,7 @@ export function CreateScreen({
                 className="flex items-center justify-center gap-2.5 rounded-xl bg-indigo-50/90 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800/80 px-4 py-3 text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-indigo-200"
               >
                 <Loader2 className="w-4 h-4 animate-spin text-indigo-600 dark:text-indigo-400 shrink-0" />
-                <span className="animate-pulse">Inaandaa makadirio yako...</span>
+                <span className="animate-pulse">{t.create.generatingStatus}</span>
               </div>
             )}
 
@@ -652,15 +654,15 @@ export function CreateScreen({
               <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 pt-1">
                 <span>
                   {freeUsesRemaining > 0
-                    ? `${freeUsesRemaining} of 2 free quotes/invoices left`
-                    : 'Free limit reached (2 of 2 used)'}
+                    ? t.create.freeLeft(freeUsesRemaining)
+                    : t.create.freeLimitReached}
                 </span>
                 <button
                   type="button"
                   onClick={onOpenUpgrade}
                   className="font-semibold text-amber-600 dark:text-amber-400 hover:underline whitespace-nowrap shrink-0"
                 >
-                  Upgrade to Pro
+                  {t.nav.upgradeToPro}
                 </button>
               </div>
             )}
@@ -671,10 +673,10 @@ export function CreateScreen({
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-semibold text-[#0F172A] dark:text-white flex items-center gap-2">
                 <Clock className="w-4 h-4 text-slate-400" />
-                <span>Recent Documents</span>
+                <span>{t.create.recentDocuments}</span>
               </h2>
               <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                {recentDocuments.length} saved
+                {t.create.savedCount(recentDocuments.length)}
               </span>
             </div>
 
@@ -682,7 +684,7 @@ export function CreateScreen({
               <div className="text-center py-6 px-3 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
                 <FileText className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                  Your generated quotes and invoices will appear here for quick access.
+                  {t.create.recentEmpty}
                 </p>
               </div>
             ) : (
@@ -697,13 +699,13 @@ export function CreateScreen({
                       <button
                         type="button"
                         onClick={() => onOpenRecent(doc)}
-                        className="min-w-0 flex-1 text-left group"
+                        className="min-w-0 flex-1 text-start group"
                       >
                         <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 truncate">
                           {doc.clientName || doc.jobTitle || doc.docNumber}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                          {doc.docType === 'invoice' ? 'Invoice' : 'Quotation'} · {doc.docNumber} ·{' '}
+                          {doc.docType === 'invoice' ? t.create.invoiceWord : t.create.quotationWord} · {doc.docNumber} ·{' '}
                           <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-200">
                             {formatMoney(grandTotal, doc.currency)}
                           </span>

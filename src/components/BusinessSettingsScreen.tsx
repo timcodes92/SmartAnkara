@@ -8,16 +8,20 @@ import {
   type OutputLanguage,
 } from '../types';
 import { resizeLogoToDataUrl } from '../utils/formatters';
+import { getTranslations } from '../i18n/translations';
 
 interface BusinessSettingsScreenProps {
   settings: BusinessSettings;
+  lang: OutputLanguage;
   onSaveSettings: (updated: BusinessSettings) => void;
 }
 
 export function BusinessSettingsScreen({
   settings,
+  lang,
   onSaveSettings,
 }: BusinessSettingsScreenProps) {
+  const t = getTranslations(lang).settings;
   const [form, setForm] = useState<BusinessSettings>(settings);
   const [savedNotice, setSavedNotice] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
@@ -38,7 +42,7 @@ export function BusinessSettingsScreen({
       const dataUrl = await resizeLogoToDataUrl(file);
       update('logoDataUrl', dataUrl);
     } catch {
-      setLogoError('Could not process that image. Please choose a PNG or JPG file.');
+      setLogoError(t.logoError);
     }
   }
 
@@ -53,10 +57,10 @@ export function BusinessSettingsScreen({
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
       <div className="mb-6 sm:mb-8">
         <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white">
-          My Business Settings
+          {t.title}
         </h1>
         <p className="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-300">
-          Saved locally on this device. Your business details, logo, and payment channels appear automatically on every quotation and invoice.
+          {t.subtitle}
         </p>
       </div>
 
@@ -67,14 +71,14 @@ export function BusinessSettingsScreen({
             <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
               <Building2 className="w-5 h-5 text-[#0F172A] dark:text-indigo-400" />
               <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A] dark:text-white">
-                Business Identity
+                {t.businessIdentity}
               </h2>
             </div>
 
             {/* Logo Upload */}
             <div>
               <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
-                Business Logo
+                {t.businessLogo}
               </label>
               <div className="flex items-center gap-4">
                 {form.logoDataUrl ? (
@@ -109,7 +113,7 @@ export function BusinessSettingsScreen({
                     className="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 transition-colors"
                   >
                     <Upload className="w-4 h-4" />
-                    <span>{form.logoDataUrl ? 'Change Logo' : 'Upload Logo'}</span>
+                    <span>{form.logoDataUrl ? t.changeLogo : t.uploadLogo}</span>
                   </button>
                   {form.logoDataUrl && (
                     <button
@@ -118,7 +122,7 @@ export function BusinessSettingsScreen({
                       className="min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 inline-flex items-center gap-1 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      <span>Remove</span>
+                      <span>{t.remove}</span>
                     </button>
                   )}
                 </div>
@@ -133,7 +137,7 @@ export function BusinessSettingsScreen({
                 htmlFor="biz-name"
                 className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
               >
-                Business Name
+                {t.businessName}
               </label>
               <input
                 id="biz-name"
@@ -150,7 +154,7 @@ export function BusinessSettingsScreen({
                 htmlFor="biz-phone"
                 className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
               >
-                Business Phone Number
+                {t.businessPhone}
               </label>
               <input
                 id="biz-phone"
@@ -167,7 +171,7 @@ export function BusinessSettingsScreen({
                 htmlFor="biz-loc"
                 className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
               >
-                Location / Email (Optional)
+                {t.locationEmail}
               </label>
               <input
                 id="biz-loc"
@@ -182,7 +186,7 @@ export function BusinessSettingsScreen({
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div>
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
-                  Default Currency
+                  {t.defaultCurrency}
                 </label>
                 <select
                   value={form.defaultCurrency}
@@ -198,16 +202,16 @@ export function BusinessSettingsScreen({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
-                  Default Language
+                  {t.defaultLanguage}
                 </label>
                 <select
                   value={form.defaultLanguage}
                   onChange={(e) => update('defaultLanguage', e.target.value as OutputLanguage)}
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 dark:[color-scheme:dark] px-3 text-sm font-medium text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
                 >
-                  {SUPPORTED_LANGUAGES.map((lang) => (
-                    <option key={lang.code} value={lang.code}>
-                      {lang.label} ({lang.nativeLabel})
+                  {SUPPORTED_LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.label} ({l.nativeLabel})
                     </option>
                   ))}
                 </select>
@@ -222,7 +226,7 @@ export function BusinessSettingsScreen({
             <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
               <CreditCard className="w-5 h-5 text-[#0F172A] dark:text-indigo-400" />
               <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A] dark:text-white">
-                Payment Details
+                {t.paymentDetails}
               </h2>
             </div>
 
@@ -232,7 +236,7 @@ export function BusinessSettingsScreen({
                   htmlFor="pay-lipa"
                   className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5"
                 >
-                  Paybill / Till Number
+                  {t.paybillTill}
                 </label>
                 <input
                   id="pay-lipa"
@@ -298,21 +302,21 @@ export function BusinessSettingsScreen({
 
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Bank Account (Optional)
+                {t.bankAccountOptional}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
                   type="text"
                   value={form.bankName}
                   onChange={(e) => update('bankName', e.target.value)}
-                  placeholder="Bank Name (e.g. Global Trust Bank)"
+                  placeholder={t.bankNamePlaceholder}
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
                 />
                 <input
                   type="text"
                   value={form.bankAccountNumber}
                   onChange={(e) => update('bankAccountNumber', e.target.value)}
-                  placeholder="Account Number"
+                  placeholder={t.accountNumberPlaceholder}
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
                 />
               </div>
@@ -320,7 +324,7 @@ export function BusinessSettingsScreen({
                 type="text"
                 value={form.bankAccountName}
                 onChange={(e) => update('bankAccountName', e.target.value)}
-                placeholder="Account Holder Name"
+                placeholder={t.accountHolderPlaceholder}
                 className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 px-3.5 text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-indigo-500"
               />
             </div>
@@ -333,10 +337,10 @@ export function BusinessSettingsScreen({
                 {savedNotice ? (
                   <>
                     <Check className="w-4 h-4 text-emerald-300" />
-                    <span>Saved Locally</span>
+                    <span>{t.savedLocally}</span>
                   </>
                 ) : (
-                  <span>Save Business Settings</span>
+                  <span>{t.saveSettings}</span>
                 )}
               </button>
             </div>

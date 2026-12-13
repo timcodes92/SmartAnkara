@@ -8,14 +8,18 @@ import {
   Monitor,
   MonitorDown,
 } from 'lucide-react';
+import type { OutputLanguage } from '../types';
+import { getTranslations } from '../i18n/translations';
 
 interface InstallAppModalProps {
   isOpen: boolean;
+  lang: OutputLanguage;
   onClose: () => void;
 }
 
-export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
+export function InstallAppModal({ isOpen, lang, onClose }: InstallAppModalProps) {
   if (!isOpen) return null;
+  const t = getTranslations(lang).install;
 
   return (
     <div
@@ -30,13 +34,13 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
           <div className="flex items-center gap-2.5 min-w-0">
             <Smartphone className="w-5 h-5 text-indigo-300 shrink-0" />
             <h2 id="install-pwa-title" className="font-display text-lg font-bold truncate">
-              Install TimQuote App
+              {t.title}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close install instructions"
+            aria-label="Close"
             className="min-w-[40px] min-h-[40px] -mr-1.5 inline-flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
@@ -45,23 +49,21 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
 
         <div className="p-5 sm:p-6 space-y-4">
           <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Install TimQuote on your device so it opens standalone just like a native app on PC, Android, or iPhone.
+            {t.intro}
           </p>
 
           {/* PC (Chrome / Edge) Visual Instructions */}
           <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-3">
             <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-white flex items-center gap-2">
               <Monitor className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <span>On PC (Chrome / Edge)</span>
+              <span>{t.pcTitle}</span>
             </h3>
             <ol className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
               <li className="flex items-start gap-3">
                 <span className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 text-[#0F172A] dark:text-indigo-400">
                   <MonitorDown className="w-4 h-4" />
                 </span>
-                <span className="pt-0.5">
-                  Click the <strong>Install icon</strong> in the right side of your browser&apos;s <strong>Address Bar</strong>, then click <strong>Install</strong>.
-                </span>
+                <span className="pt-0.5">{t.pcStep}</span>
               </li>
             </ol>
           </div>
@@ -69,24 +71,20 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
           {/* Android (Chrome) Visual Instructions */}
           <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-3">
             <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-white">
-              On Android (Chrome)
+              {t.androidTitle}
             </h3>
             <ol className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
               <li className="flex items-start gap-3">
                 <span className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 text-[#0F172A] dark:text-indigo-400">
                   <MoreVertical className="w-4 h-4" />
                 </span>
-                <span className="pt-0.5">
-                  <strong>1.</strong> Tap the <strong>Chrome Menu (⋮)</strong> in the top-right corner.
-                </span>
+                <span className="pt-0.5">{t.androidStep1}</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 text-[#0F172A] dark:text-indigo-400">
                   <Download className="w-4 h-4" />
                 </span>
-                <span className="pt-0.5">
-                  <strong>2.</strong> Tap <strong>Install App</strong> (or <strong>Add to Home screen</strong>).
-                </span>
+                <span className="pt-0.5">{t.androidStep2}</span>
               </li>
             </ol>
           </div>
@@ -94,24 +92,20 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
           {/* iPhone (Safari) Visual Instructions */}
           <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-3">
             <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-white">
-              On iPhone / iPad (Safari)
+              {t.iphoneTitle}
             </h3>
             <ol className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
               <li className="flex items-start gap-3">
                 <span className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 text-[#0F172A] dark:text-indigo-400">
                   <Share className="w-4 h-4" />
                 </span>
-                <span className="pt-0.5">
-                  <strong>1.</strong> Tap the <strong>Share</strong> icon in Safari&apos;s toolbar.
-                </span>
+                <span className="pt-0.5">{t.iphoneStep1}</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 text-[#0F172A] dark:text-indigo-400">
                   <PlusSquare className="w-4 h-4" />
                 </span>
-                <span className="pt-0.5">
-                  <strong>2.</strong> Tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.
-                </span>
+                <span className="pt-0.5">{t.iphoneStep2}</span>
               </li>
             </ol>
           </div>
@@ -121,7 +115,7 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
             onClick={onClose}
             className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-sm font-semibold transition-colors"
           >
-            Got it
+            {t.gotIt}
           </button>
         </div>
       </div>

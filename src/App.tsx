@@ -23,6 +23,7 @@ import {
   getFutureIso,
   getTodayIso,
 } from './utils/formatters';
+import { getTranslations } from './i18n/translations';
 import { generateDocumentRequest } from './utils/apiClient';
 import {
   FREE_USAGE_LIMIT,
@@ -37,6 +38,7 @@ import {
 const BUSINESS_STORAGE_KEY = 'smartankara_business_v1';
 const DOCUMENTS_STORAGE_KEY = 'smartankara_documents_v1';
 const THEME_STORAGE_KEY = 'timquote_theme_v1';
+const LANG_STORAGE_KEY = 'timquote_lang_v1';
 
 function loadBusinessSettings(): BusinessSettings {
   try {
@@ -70,6 +72,16 @@ function loadInitialDarkMode(): boolean {
   }
 }
 
+function loadInitialLanguage(fallback: OutputLanguage): OutputLanguage {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY) as OutputLanguage | null;
+    if (saved) return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return fallback;
+}
+
 export default function App() {
   const [businessSettings, setBusinessSettings] = useState<BusinessSettings>(loadBusinessSettings);
   const [recentDocuments, setRecentDocuments] = useState<QuoteDocument[]>(loadRecentDocuments);
@@ -78,9 +90,10 @@ export default function App() {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('create');
   const [docType, setDocType] = useState<DocType>('quotation');
   const [currency, setCurrency] = useState<CurrencyCode>(businessSettings.defaultCurrency || 'TZS');
-  const [outputLanguage, setOutputLanguage] = useState<OutputLanguage>(
-    businessSettings.defaultLanguage || 'en'
+  const [outputLanguage, setOutputLanguage] = useState<OutputLanguage>(() =>
+    loadInitialLanguage(businessSettings.defaultLanguage || 'en')
   );
+  const t = getTranslations(outputLanguage);
   const [rawNotes, setRawNotes] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -127,6 +140,18 @@ export default function App() {
   }, [isDark]);
 
   useEffect(() => {
+    const root = document.documentElement;
+    root.lang = outputLanguage;
+    root.dir = outputLanguage === 'ar' ? 'rtl' : 'ltr';
+    root.dataset.appLang = outputLanguage;
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, outputLanguage);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [outputLanguage]);
+
+  useEffect(() => {
     try {
       localStorage.setItem(BUSINESS_STORAGE_KEY, JSON.stringify(businessSettings));
     } catch {
@@ -156,7 +181,7 @@ export default function App() {
     }
 
     if (!rawNotes.trim()) {
-      setErrorMessage('Please record a voice note or type your rough job notes first.');
+      setErrorMessage(t.create.errorEnterNotes);
       return;
     }
 
@@ -229,18 +254,30 @@ export default function App() {
   function handleUpdateActiveDocument(updated: QuoteDocument) {
     setActiveDocument(updated);
     upsertRecentDocument(updated);
+    if (updated.outputLanguage && updated.outputLanguage !== outputLanguage) {
+      setOutputLanguage(updated.outputLanguage);
+    }
+  }
+
+  function handleSaveBusinessSettings(updated: BusinessSettings) {
+    setBusinessSettings(updated);
+    if (updated.defaultLanguage && updated.defaultLanguage !== outputLanguage) {
+      setOutputLanguage(updated.defaultLanguage);
+    }
   }
 
   function handleStartNew() {
     setRawNotes('');
     setErrorMessage(null);
     setCurrency(businessSettings.defaultCurrency || 'TZS');
-    setOutputLanguage(businessSettings.defaultLanguage || 'en');
     setActiveScreen('create');
   }
 
   function handleOpenRecent(doc: QuoteDocument) {
     setActiveDocument(doc);
+    if (doc.outputLanguage && doc.outputLanguage !== outputLanguage) {
+      setOutputLanguage(doc.outputLanguage);
+    }
     setActiveScreen('edit');
   }
 
@@ -272,6 +309,7 @@ export default function App() {
         proLicense={proActive ? proLicense : null}
         showInstallButton={!isInstalled}
         isDark={isDark}
+        lang={outputLanguage}
         onToggleTheme={() => setIsDark((prev) => !prev)}
         onOpenUpgrade={() => setShowUpgradeModal(true)}
         onInstallClick={handleInstallClick}
@@ -311,6 +349,7 @@ export default function App() {
           <EditDocumentScreen
             document={activeDocument}
             business={businessSettings}
+            lang={outputLanguage}
             onChangeDocument={handleUpdateActiveDocument}
             onGoToPreview={() => setActiveScreen('preview')}
             onBackToCreate={() => setActiveScreen('create')}
@@ -329,7 +368,8 @@ export default function App() {
         {activeScreen === 'settings' && (
           <BusinessSettingsScreen
             settings={businessSettings}
-            onSaveSettings={setBusinessSettings}
+            lang={outputLanguage}
+            onSaveSettings={handleSaveBusinessSettings}
           />
         )}
       </main>
@@ -340,7 +380,7 @@ export default function App() {
             onClick={handleFooterCopyrightTap}
             className="select-none cursor-default"
           >
-            &copy; 2026 TimQuote. All rights reserved.
+            {t.footer.rights}
           </span>
         </div>
       </footer>
@@ -359,6 +399,7 @@ export default function App() {
 
       <InstallAppModal
         isOpen={showInstallModal}
+        lang={outputLanguage}
         onClose={() => setShowInstallModal(false)}
       />
     </div>
